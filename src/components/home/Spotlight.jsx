@@ -17,7 +17,7 @@ function SpotlightCard({ product, index }) {
       data-cursor-label="Open"
       data-cursor-tone="light"
       aria-label={`${product.brand} ${product.name}, ${formatINR(product.price)}`}
-      className="group relative isolate flex aspect-square w-[min(84vw,360px)] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[22px] bg-deep p-5 text-white lg:w-[min(28vw,420px)] lg:p-6"
+      className="group relative isolate flex aspect-square w-[min(84vw,360px)] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[22px] bg-white p-5 text-pitch lg:w-[min(28vw,420px)] lg:p-6"
     >
       <ProductImage
         src={product.image}
@@ -28,26 +28,26 @@ function SpotlightCard({ product, index }) {
         className="absolute inset-0 -z-10"
         imgClassName="zoom-img h-full w-full object-cover"
       />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/70 to-black/5" aria-hidden />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-white via-white/80 to-transparent" aria-hidden />
 
       <div className="flex items-start justify-between">
-        <span className="tabular text-sm font-bold text-white/70">{pad2(index + 1)}</span>
-        <span className="glass rounded-full px-3.5 py-1.5 text-[12px] font-bold text-white/90">{product.category}</span>
+        <span className="tabular text-sm font-bold text-pitch/60">{pad2(index + 1)}</span>
+        <span className="rounded-full border border-pitch/10 bg-white/80 px-3.5 py-1.5 text-[12px] font-bold text-pitch backdrop-blur">{product.category}</span>
       </div>
 
       <div>
-        <p className="text-[13px] font-bold uppercase tracking-[0.18em] text-white/55">{product.brand}</p>
+        <p className="text-[13px] font-bold uppercase tracking-[0.18em] text-pitch/50">{product.brand}</p>
         <h3 className="mt-1 text-[clamp(20px,1.7vw,27px)] font-bold leading-[1.1] tracking-[-0.03em]">{product.name}</h3>
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {product.specs.map((s) => (
-            <li key={s} className="glass whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] text-white/85">
+            <li key={s} className="whitespace-nowrap rounded-full border border-pitch/10 bg-white/85 px-2.5 py-0.5 text-[11.5px] text-pitch/80">
               {s}
             </li>
           ))}
         </ul>
         <div className="mt-4 flex items-center justify-between">
-          <span className="tabular text-[22px] font-bold text-white">{formatINR(product.price)}</span>
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-white text-pitch transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden>
+          <span className="tabular text-[22px] font-bold text-pitch">{formatINR(product.price)}</span>
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-pitch text-white transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden>
             <ArrowRight size={18} />
           </span>
         </div>

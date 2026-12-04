@@ -9,8 +9,9 @@ const N = DEPARTMENTS.length;
 const STEP = 360 / N; // degrees between cards on the ring
 const DEG_PER_PX = 0.28; // drag sensitivity (higher = less mouse travel per card)
 export const AUTO_DURATION = 4000; // ms each department stays at the front
-const CAMERA_TILT = -17; // degrees: negative looks down onto the ring from above
-const RADIUS_FACTOR = 1.85; // ring radius as a multiple of card width (more = wider ring)
+const CAMERA_TILT = -5; // degrees: near eye level, like the reference (more negative = looking down)
+const SLANT = -2.5; // degrees the whole ring is rolled for a slight slant
+const RADIUS_FACTOR = 1.55; // ring radius as a multiple of card width (more = wider ring)
 const PARALLAX = 5; // max degrees the ring leans toward the pointer
 
 /**
@@ -54,9 +55,8 @@ function OrbitLine({ r, h }) {
         </filter>
       </defs>
       <g mask="url(#orbit-mask)">
-        <circle cx={c} cy={c} r={r} fill="none" stroke="url(#orbit-colors)" strokeWidth="24" opacity="0.55" filter="url(#orbit-blur)" />
-        {/* lies flat and is seen at a steep angle, so ~12px drawn reads as a ~3mm band */}
-        <circle cx={c} cy={c} r={r} fill="none" stroke="url(#orbit-colors)" strokeWidth="12" />
+        <circle cx={c} cy={c} r={r} fill="none" stroke="url(#orbit-colors)" strokeWidth="12" opacity="0.5" filter="url(#orbit-blur)" />
+        <circle cx={c} cy={c} r={r} fill="none" stroke="url(#orbit-colors)" strokeWidth="5" />
       </g>
     </svg>
   );
@@ -66,7 +66,8 @@ function OrbitLine({ r, h }) {
 function Card({ dept, priority }) {
   return (
     <>
-      <div className="ring3d-face" style={{ '--c': dept.accent }}>
+      <div className="ring3d-face" style={{ '--c': dept.accent, '--sweep-delay': `${-dept.number * 0.55}s` }}>
+        <span className="ring3d-sweep" aria-hidden />
         <ProductImage
           src={dept.heroImage}
           photo={dept.heroPhoto}
@@ -170,7 +171,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
       const sw = stage.clientWidth;
       const sh = stage.clientHeight;
       const s = state.current;
-      s.w = Math.round(Math.max(170, Math.min(sw * 0.27, sh * 0.54, window.innerHeight * 0.34, 340)) + 12); // +6px per side
+      s.w = Math.round(Math.max(170, Math.min((sh * 0.8) / 1.5, sw * 0.33, 440))); // front card fills most of the stage height
       s.r = Math.round(s.w * RADIUS_FACTOR);
       const h = Math.round(s.w * 1.5); // 2:3
       const scene = sceneRef.current;
@@ -264,7 +265,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
       p.x += (p.tx - p.x) * 0.07;
       p.y += (p.ty - p.y) * 0.07;
       if (sceneRef.current) {
-        sceneRef.current.style.transform = `rotateX(${(CAMERA_TILT - p.y * PARALLAX).toFixed(2)}deg) rotateY(${(p.x * PARALLAX).toFixed(2)}deg)`;
+        sceneRef.current.style.transform = `rotateZ(${SLANT}deg) rotateX(${(CAMERA_TILT - p.y * PARALLAX).toFixed(2)}deg) rotateY(${(p.x * PARALLAX).toFixed(2)}deg)`;
       }
       raf = requestAnimationFrame(tick);
     };
@@ -312,7 +313,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
     >
       <div ref={proxyRef} className="pointer-events-none absolute h-px w-px opacity-0" aria-hidden />
       <div className="ring3d-floor pointer-events-none absolute left-1/2 top-[64%] h-[26%] w-[86%] -translate-x-1/2" aria-hidden />
-      <div ref={sceneRef} className="ring3d-scene absolute left-1/2 top-[calc(50%-54px)]">
+      <div ref={sceneRef} className="ring3d-scene absolute left-1/2 top-[47%]">
         <OrbitLine r={geo.r} h={geo.h} />
         <div ref={ringRef} className="ring3d-ring absolute inset-0">
           {DEPARTMENTS.map((d, i) => (

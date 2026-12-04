@@ -8,7 +8,8 @@ import { formatINR } from '../../utils/format';
 import { ROUTES } from '../../constants/routes';
 
 /** Store card: grey image panel (badge + wishlist), white details panel, add-to-cart button. */
-export default function ProductCard({ product, badge }) {
+/** `swapOnHover`: show the product's second image while hovered (used in The Edit). */
+export default function ProductCard({ product, badge, swapOnHover = false }) {
   const liked = useShopStore((s) => s.wishlist.includes(product.id));
   const toggle = useShopStore((s) => s.toggleWishlist);
   const addToCart = useShopStore((s) => s.addToCart);
@@ -34,9 +35,19 @@ export default function ProductCard({ product, badge }) {
             src={product.image}
             photo={product.photo}
             alt=""
-            className="absolute inset-0 block"
+            className={`absolute inset-0 block transition-opacity duration-500 ${swapOnHover ? 'group-hover:opacity-0' : ''}`}
             imgClassName="zoom-img h-full w-full object-contain p-[12%] drop-shadow-[0_18px_22px_rgba(0,0,0,0.16)]"
           />
+          {swapOnHover && (
+            // second view: the product from another angle
+            <ProductImage
+              src={`${product.image}-alt`}
+              fallbackExt="webp"
+              alt=""
+              className="absolute inset-0 block opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+              imgClassName="zoom-img h-full w-full object-contain p-[12%] drop-shadow-[0_18px_22px_rgba(0,0,0,0.16)]"
+            />
+          )}
           {badge && (
             <span className="absolute left-4 top-4 rounded-lg bg-white/85 px-2.5 py-1 text-[12px] font-semibold text-pitch backdrop-blur-sm">
               {badge}

@@ -19,14 +19,17 @@ export default function DepartmentSelector({ index, onSelect, progressRef }) {
                 type="button"
                 onClick={() => onSelect(i)}
                 aria-pressed={active}
-                className={`flex w-full flex-col items-start gap-3 text-left transition-colors duration-500 ${active ? 'text-white' : 'text-white/45 hover:text-white/80'}`}
+                className={`flex w-full flex-col items-start gap-2.5 text-left transition-colors duration-500 ${active ? 'text-white' : 'text-white/45 hover:text-white/80'}`}
               >
-                <span className="relative block h-[2px] w-full overflow-hidden rounded-full bg-white/15" aria-hidden>
-                  <span className="absolute inset-0 origin-left rounded-full bg-white/85" style={{ transform: `scaleX(${fill})` }} />
+                {/* timer line in the department's own colour */}
+                <span className="relative block h-[2px] w-full overflow-hidden rounded-full" style={{ background: `${d.accent}33` }} aria-hidden>
+                  <span className="absolute inset-0 origin-left rounded-full" style={{ background: d.accent, transform: `scaleX(${fill})` }} />
                 </span>
-                <span className="flex items-baseline gap-2 whitespace-nowrap">
-                  <span className="tabular text-[11px] font-semibold text-white/40">{pad2(i + 1)}</span>
-                  <span className="text-[14px]">{d.name}</span>
+                <span className="flex flex-col whitespace-nowrap">
+                  <span className="tabular text-[11px] font-semibold" style={{ color: active ? d.accent : 'rgba(255,255,255,0.4)' }}>
+                    {pad2(i + 1)}
+                  </span>
+                  <span className="mt-0.5 text-[14px]">{d.name}</span>
                 </span>
               </button>
             </li>

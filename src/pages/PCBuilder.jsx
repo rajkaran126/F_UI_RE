@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import PCSimulator3D from '../components/pc/PCSimulator3D';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, Check, Minus, Plus, RotateCw, ShoppingCart, Zap } from 'lucide-react';
@@ -10,140 +11,6 @@ import { ROUTES } from '../constants/routes';
 import { EASE_OUT_EXPO } from '../animations/gsap';
 
 const START = { processor: 'v9-9900x', storage: 'flash-1tb' };
-const PURPLE = '#9333EA';
-
-/* ---------- simulator: a live schematic of the build ---------- */
-function Simulator({ build, active, onPick, zoom, turned, panelOpen }) {
-  const get = (s) => build[s] && partById(s, build[s]);
-  const cpu = get('processor');
-  const mb = get('motherboard');
-  const mem = get('memory');
-  const gpu = get('gpu');
-  const cooler = get('cooler');
-  const psu = get('psu');
-  const pcCase = get('case');
-  const ssd = get('storage');
-
-  // chosen parts are solid; empty slots are dashed outlines; the active slot glows purple
-  const look = (slot, chosen) => ({
-    fill: chosen ? '#23232a' : 'rgba(10,10,10,0.03)',
-    stroke: active === slot ? PURPLE : chosen ? 'rgba(255,255,255,0.18)' : '#c4c4cc',
-    strokeWidth: active === slot ? 2.5 : 1.2,
-    strokeDasharray: chosen ? undefined : '5 4',
-    filter: active === slot ? 'url(#sim-glow)' : undefined,
-    style: { cursor: 'pointer', transition: 'stroke 0.3s, fill 0.3s' },
-  });
-  const pick = (slot) => ({ onClick: () => onPick(slot), role: 'button', 'aria-label': `Choose ${PC_SLOTS.find((s) => s.id === slot).label}` });
-  const fan = (cx, cy, r, key) => (
-    <g key={key} pointerEvents="none">
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1" />
-      {[0, 72, 144, 216, 288].map((a) => (
-        <path
-          key={a}
-          d={`M${cx} ${cy} q ${r * 0.5} ${-r * 0.2} ${r * 0.8} ${-r * 0.1}`}
-          stroke="rgba(255,255,255,0.4)"
-          strokeWidth="1.2"
-          fill="none"
-          transform={`rotate(${a} ${cx} ${cy})`}
-        />
-      ))}
-      <circle cx={cx} cy={cy} r={r * 0.18} fill="rgba(255,255,255,0.5)" />
-    </g>
-  );
-
-  const gpuW = gpu ? 150 + ((gpu.length - 240) / 96) * 90 : 200;
-  const radW = cooler?.kind === 'liquid' ? (cooler.radiator === 360 ? 210 : 150) : 0;
-
-  return (
-    <div className="h-full w-full [perspective:1200px]">
-      <svg
-        viewBox="0 0 360 430"
-        className="h-full w-full transition-transform duration-700 ease-out-expo"
-        style={{ transform: `scale(${zoom}) rotateY(${turned ? -28 : 0}deg)`, transformOrigin: '50% 50%' }}
-        role="img"
-        aria-label="Schematic of your PC build"
-      >
-        <defs>
-          <filter id="sim-glow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="3" result="b" />
-            <feFlood floodColor={PURPLE} floodOpacity="0.55" />
-            <feComposite in2="b" operator="in" />
-            <feMerge>
-              <feMergeNode />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-          <pattern id="sim-traces" width="14" height="14" patternUnits="userSpaceOnUse">
-            <path d="M0 7h7v7M7 0v4h7" stroke="rgba(255,255,255,0.06)" strokeWidth="1" fill="none" />
-          </pattern>
-        </defs>
-
-        {/* case */}
-        <rect x="8" y="8" width="344" height="414" rx="20" {...look('case', pcCase)} fill={pcCase ? '#121216' : 'rgba(10,10,10,0.02)'} {...pick('case')} />
-        {/* motherboard */}
-        <rect x="36" y="40" width="236" height="262" rx="8" {...look('motherboard', mb)} {...pick('motherboard')} />
-        {mb && <rect x="36" y="40" width="236" height="262" rx="8" fill="url(#sim-traces)" pointerEvents="none" />}
-        {/* radiator (liquid coolers) */}
-        {radW > 0 && (
-          <g {...pick('cooler')}>
-            <rect x={154 - radW / 2} y="16" width={radW} height="18" rx="5" {...look('cooler', cooler)} />
-            {Array.from({ length: cooler.radiator === 360 ? 3 : 2 }, (_, i) => fan(154 - radW / 2 + 35 + i * 70, 25, 8, `rf${i}`))}
-          </g>
-        )}
-        {/* processor */}
-        <rect x="98" y="78" width="66" height="66" rx="6" {...look('processor', cpu)} {...pick('processor')} />
-        {cpu && (
-          <text x="131" y="115" textAnchor="middle" fontSize="9" fill="rgba(255,255,255,0.75)" pointerEvents="none" fontFamily="Inter Tight, sans-serif">
-            {cpu.socket}
-          </text>
-        )}
-        {/* cooler over the CPU */}
-        {cooler && cooler.kind === 'air' && (
-          <g {...pick('cooler')}>
-            <circle cx="131" cy="111" r="40" {...look('cooler', cooler)} />
-            {fan(131, 111, 32, 'air')}
-          </g>
-        )}
-        {cooler && cooler.kind === 'liquid' && (
-          <g {...pick('cooler')}>
-            <circle cx="131" cy="111" r="22" {...look('cooler', cooler)} />
-            <path d="M118 92 C 110 60, 120 40, 130 34 M144 92 C 150 60, 160 44, 170 34" stroke="rgba(120,120,130,0.9)" strokeWidth="4" fill="none" pointerEvents="none" />
-          </g>
-        )}
-        {!cooler && <circle cx="131" cy="111" r="40" fill="none" {...look('cooler', null)} {...pick('cooler')} />}
-        {/* memory: four slots, filled by stick count */}
-        <g {...pick('memory')}>
-          {[0, 1, 2, 3].map((i) => (
-            <rect key={i} x={196 + i * 14} y="66" width="8" height="118" rx="2" {...look('memory', mem && i < mem.sticks)} />
-          ))}
-        </g>
-        {/* graphics card */}
-        <g {...pick('gpu')}>
-          <rect x="44" y="196" width={gpuW} height="40" rx="6" {...look('gpu', gpu)} />
-          {gpu && [0, 1].map((i) => fan(78 + i * (gpuW - 70), 216, 14, `g${i}`))}
-        </g>
-        {/* storage (M.2) */}
-        <rect x="104" y="258" width="84" height="14" rx="3" {...look('storage', ssd)} {...pick('storage')} />
-        {/* power supply */}
-        <g {...pick('psu')}>
-          <rect x="36" y="330" width="176" height="70" rx="8" {...look('psu', psu)} />
-          {psu && (
-            <>
-              {fan(80, 365, 22, 'psu')}
-              <text x="160" y="370" textAnchor="middle" fontSize="12" fill="rgba(255,255,255,0.75)" pointerEvents="none" fontFamily="Inter Tight, sans-serif">
-                {psu.capacity} W
-              </text>
-            </>
-          )}
-        </g>
-        {/* glass side panel (closed) */}
-        {pcCase && !panelOpen && (
-          <rect x="22" y="22" width="268" height="392" rx="12" fill="rgba(200,210,255,0.06)" stroke="rgba(255,255,255,0.22)" strokeWidth="1" pointerEvents="none" />
-        )}
-      </svg>
-    </div>
-  );
-}
 
 function IconButton({ label, onClick, children }) {
   return (
@@ -161,8 +28,7 @@ function IconButton({ label, onClick, children }) {
 export default function PCBuilder() {
   const [build, setBuild] = useState(START);
   const [slot, setSlot] = useState('processor');
-  const [zoom, setZoom] = useState(1);
-  const [turned, setTurned] = useState(false);
+  const simRef = useRef(null);
   const [panelOpen, setPanelOpen] = useState(true);
   const [added, setAdded] = useState(false);
   const addToCart = useShopStore((s) => s.addToCart);
@@ -281,7 +147,7 @@ export default function PCBuilder() {
 
         {/* simulator + summary */}
         <aside className="flex flex-col gap-4 lg:sticky lg:top-[90px] lg:self-start">
-          <div className="relative h-[420px] overflow-hidden rounded-[24px] border border-line bg-offwhite p-4">
+          <div className="relative h-[440px] overflow-hidden rounded-[24px] border border-line bg-white p-4">
             <label className="absolute left-4 top-4 z-10 flex cursor-pointer items-center gap-2 text-[12px] font-semibold text-pitch/70">
               <span className="relative inline-flex h-5 w-9 items-center rounded-full bg-pitch/15 transition-colors has-[:checked]:bg-purple">
                 <input type="checkbox" className="peer sr-only" checked={panelOpen} onChange={(e) => setPanelOpen(e.target.checked)} />
@@ -290,18 +156,18 @@ export default function PCBuilder() {
               Side panel open
             </label>
             <div className="absolute right-4 top-4 z-10 flex flex-col gap-2">
-              <IconButton label="Zoom in" onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.15).toFixed(2)))}>
+              <IconButton label="Zoom in" onClick={() => simRef.current?.zoomIn()}>
                 <Plus size={16} />
               </IconButton>
-              <IconButton label="Zoom out" onClick={() => setZoom((z) => Math.max(0.7, +(z - 0.15).toFixed(2)))}>
+              <IconButton label="Zoom out" onClick={() => simRef.current?.zoomOut()}>
                 <Minus size={16} />
               </IconButton>
-              <IconButton label="Rotate view" onClick={() => setTurned((t) => !t)}>
+              <IconButton label="Rotate view" onClick={() => simRef.current?.rotate()}>
                 <RotateCw size={16} />
               </IconButton>
             </div>
-            <div className="h-full pt-8">
-              <Simulator build={build} active={slot} onPick={setSlot} zoom={zoom} turned={turned} panelOpen={panelOpen} />
+            <div className="absolute inset-0">
+              <PCSimulator3D ref={simRef} build={build} active={slot} onPick={setSlot} panelOpen={panelOpen} />
             </div>
           </div>
 
@@ -335,7 +201,8 @@ export default function PCBuilder() {
               <span>Price</span>
               <span className="tabular text-purple">{formatINR(total)}</span>
             </p>
-            <p className="mt-5 text-[13px] text-muted" aria-live="polite">
+            <p className="mt-1 text-[12px] text-muted">Drag the model to rotate · click a part to pick its slot</p>
+            <p className="mt-4 text-[13px] text-muted" aria-live="polite">
               {complete ? 'Every slot is filled and compatible.' : Object.values(conflicts).some(Boolean) ? 'Some parts aren’t compatible — check the flagged slots.' : 'Choose a part for every slot.'}
             </p>
             <button

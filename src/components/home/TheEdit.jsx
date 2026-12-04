@@ -98,7 +98,7 @@ function CollectionBody({ id, badge }) {
             show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT_EXPO } },
           }}
         >
-          <ProductCard product={p} badge={badge} />
+          <ProductCard product={p} badge={badge} swapOnHover />
         </motion.div>
       ))}
     </motion.div>
