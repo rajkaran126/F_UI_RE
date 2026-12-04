@@ -11,14 +11,14 @@
     { "out": "departments/smartphones", "src": "Right view of iPhone 16 Pro Max Natural Titanium.jpg", "w": 1200, "h": 1400 },
     { "out": "departments/laptops", "src": "MacBook Pro 16 (M1 Pro, 2021) - Wikipedia.jpg", "w": 1600, "h": 1000 },
     { "out": "departments/headphones", "src": "Apple AirPods Max 2.jpg", "w": 1600, "h": 1000 },
-    { "out": "departments/smartwatches", "src": "Apple Watch Series 10.JPG", "w": 1200, "h": 1000 },
+    { "out": "departments/smartwatches", "src": "Apple Watch Series 10.jpg", "w": 1200, "h": 1000 },
     { "out": "departments/tablets", "src": "IPad Pro 13-inch backside.jpg", "w": 1200, "h": 1000 },
     { "out": "departments/accessories", "src": "MagSafe and USB-C Cable Charger for iPhone.jpg", "w": 1200, "h": 1000 },
 
     { "out": "products/galaxy-z-fold-6", "src": "Samsung Galaxy Z Fold 6.jpg", "w": 800, "h": 1000 },
     { "out": "products/iphone-16", "src": "Back view of iPhone 16 Ultramarine.jpg", "w": 800, "h": 1000 },
     { "out": "products/ipad-pro-m4", "src": "IPad Pro 13-inch backside.jpg", "w": 800, "h": 1000 },
-    { "out": "products/apple-watch-series-10", "src": "Apple Watch Series 10.png", "w": 800, "h": 1000 },
+    { "out": "products/apple-watch-series-10", "src": "Apple Watch Series 10.jpg", "w": 800, "h": 1000 },
     { "out": "products/iphone-16-pro-max", "src": "IPhone 16 Pro Max (54252176444).jpg", "w": 800, "h": 1000 },
     { "out": "products/macbook-pro-16", "src": "MacBook Pro 16 (M1 Pro, 2021) - Wikipedia.jpg", "w": 800, "h": 1000 },
     { "out": "products/bravia-oled", "src": "SONY Bravia KD 65AG9.jpg", "w": 800, "h": 1000 },
@@ -27,6 +27,6 @@
     { "out": "spotlight/macbook", "src": "MacBook Pro 16 (M1 Pro, 2021) - Wikipedia.jpg", "w": 900, "h": 1150 },
     { "out": "spotlight/ipad", "src": "About iPad Pro 13-inch (M4).jpg", "w": 900, "h": 1150 },
     { "out": "spotlight/bravia", "src": "SONY Bravia KD 65AG9.jpg", "w": 900, "h": 1150 },
-    { "out": "spotlight/watch", "src": "Apple Watch Series 10.JPG", "w": 900, "h": 1150 }
+    { "out": "spotlight/watch", "src": "Apple Watch Series 10.jpg", "w": 900, "h": 1150 }
   ]
 }
