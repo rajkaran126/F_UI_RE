@@ -10,7 +10,7 @@ const STEP = 360 / N; // degrees between cards on the ring
 const DEG_PER_PX = 0.28; // drag sensitivity (higher = less mouse travel per card)
 export const AUTO_DURATION = 4000; // ms each department stays at the front
 const CAMERA_TILT = -17; // degrees: negative looks down onto the ring from above
-const RADIUS_FACTOR = 2.45; // ring radius as a multiple of card width (more = wider ring)
+const RADIUS_FACTOR = 1.85; // ring radius as a multiple of card width (more = wider ring)
 const PARALLAX = 5; // max degrees the ring leans toward the pointer
 
 /** A 2:3 card with a thin department-colour border and a mirror reflection underneath. */
@@ -24,13 +24,13 @@ function Card({ dept, priority }) {
           alt={dept.alt}
           priority={priority}
           className="block h-full w-full"
-          imgClassName="h-full w-full object-contain p-[12%]"
+          imgClassName="h-full w-full object-contain p-[2%] scale-[1.12]"
         />
       </div>
       <div className="ring3d-reflection" aria-hidden>
         <div className="ring3d-reflection-inner">
           <div className="ring3d-face" style={{ '--c': dept.accent }}>
-            <ProductImage src={dept.heroImage} photo={dept.heroPhoto} alt="" className="block h-full w-full" imgClassName="h-full w-full object-contain p-[12%]" />
+            <ProductImage src={dept.heroImage} photo={dept.heroPhoto} alt="" className="block h-full w-full" imgClassName="h-full w-full object-contain p-[2%] scale-[1.12]" />
           </div>
         </div>
       </div>
@@ -120,7 +120,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
       const sw = stage.clientWidth;
       const sh = stage.clientHeight;
       const s = state.current;
-      s.w = Math.round(Math.max(140, Math.min(sw * 0.205, sh * 0.4, 300)));
+      s.w = Math.round(Math.max(170, Math.min(sw * 0.27, sh * 0.54, window.innerHeight * 0.34, 340)));
       s.r = Math.round(s.w * RADIUS_FACTOR);
       const h = Math.round(s.w * 1.5); // 2:3
       const scene = sceneRef.current;
@@ -261,7 +261,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
     >
       <div ref={proxyRef} className="pointer-events-none absolute h-px w-px opacity-0" aria-hidden />
       <div className="ring3d-floor pointer-events-none absolute left-1/2 top-[64%] h-[26%] w-[86%] -translate-x-1/2" aria-hidden />
-      <div ref={sceneRef} className="ring3d-scene absolute left-1/2 top-[44%]">
+      <div ref={sceneRef} className="ring3d-scene absolute left-1/2 top-[50%]">
         <div ref={ringRef} className="ring3d-ring absolute inset-0">
           {DEPARTMENTS.map((d, i) => (
             <div key={d.id} ref={(el) => (cardRefs.current[i] = el)} data-index={i} className="ring3d-card absolute inset-0">

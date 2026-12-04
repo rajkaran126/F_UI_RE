@@ -105,7 +105,7 @@ export default function HeroSection() {
           {/* the ring dominates the hero; on desktop it extends under the copy and fades out there */}
           <div
             ref={ringWrapRef}
-            className="ring3d-mask relative h-[min(110vw,480px)] will-change-transform lg:absolute lg:inset-y-[-6%] lg:-right-[6%] lg:left-[16%] lg:h-auto"
+            className="ring3d-mask relative h-[min(130vw,560px)] will-change-transform lg:absolute lg:-bottom-[2%] lg:-top-[4%] lg:-right-[4%] lg:left-[18%] lg:h-auto"
           >
             <CircularCarousel ref={carouselRef} reducedMotion={reducedMotion} progressRef={progressRef} />
           </div>
