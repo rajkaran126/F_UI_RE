@@ -47,19 +47,21 @@ export default function Testimonials() {
           })}
         </ul>
 
-        <figure className="relative grid min-h-[340px] md:min-h-[380px]" aria-live="polite">
-          <span className="quote-font pointer-events-none absolute -top-6 right-0 select-none text-[140px] leading-none text-purple md:-top-10 md:text-[200px]" aria-hidden>
-            ”
+        <figure className="relative" aria-live="polite">
+          {/* quotation mark sits above the review */}
+          <span className="quote-font block select-none text-[96px] leading-[0.75] text-purple md:text-[120px]" aria-hidden>
+            “
           </span>
+          <div className="grid min-h-[260px] md:min-h-[280px]">
           <AnimatePresence initial={false}>
             <motion.div
               key={active.id}
-              className="relative pt-16 [grid-area:1/1] md:pt-24"
+              className="relative pt-4 [grid-area:1/1] md:pt-6"
               initial={{ opacity: 0, y: 26 }}
               animate={{ opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.15, ease: EASE_OUT_EXPO } }}
               exit={{ opacity: 0, y: -16, transition: { duration: 0.3 } }}
             >
-              <blockquote className="review-font max-w-[980px] pr-0 text-[clamp(26px,3vw,48px)] font-extrabold leading-[1.15] tracking-[-0.035em] md:pr-24">
+              <blockquote className="review-font max-w-[980px] pr-0 text-[clamp(26px,3vw,48px)] font-extrabold leading-[1.15] tracking-[-0.035em] ">
                 {active.review}
               </blockquote>
               <figcaption className="mt-8 text-[15px] text-muted">
@@ -67,6 +69,7 @@ export default function Testimonials() {
               </figcaption>
             </motion.div>
           </AnimatePresence>
+          </div>
         </figure>
       </div>
     </section>

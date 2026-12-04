@@ -1,10 +1,11 @@
 /** Four-point purple sparkle used as a separator. */
-export default function Sparkle({ size = '0.5em', delay = 0 }) {
+/** Static (no animation). */
+export default function Sparkle({ size = '0.5em' }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="sparkle shrink-0"
-      style={{ width: size, height: size, animationDelay: `${delay}s` }}
+      className="shrink-0"
+      style={{ width: size, height: size }}
       aria-hidden
       focusable="false"
     >

@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Small snowflakes hovering and drifting down behind the hero.
- * Canvas, ~120 flakes max, paused offscreen. A third are six-armed flakes, the rest soft dots.
+ * A few tiny, soft "snowballs" drifting very slowly near the edges of the hero:
+ * peripheral presence only, never in the middle of the composition.
  */
+const COUNT = 16;
+
 export default function HeroParticles({ reducedMotion }) {
   const ref = useRef(null);
 
@@ -16,22 +18,27 @@ export default function HeroParticles({ reducedMotion }) {
     let h = 0;
     let raf = 0;
     let running = true;
-    const flakes = [];
+    const balls = [];
 
-    const spawn = (anywhere) => {
-      const star = Math.random() < 0.35;
+    // pick a point in the outer frame (left/right 18% bands, or top/bottom 15%)
+    const edgePoint = () => {
+      const band = Math.random();
+      if (band < 0.35) return [Math.random() * w * 0.18, Math.random() * h];
+      if (band < 0.7) return [w - Math.random() * w * 0.18, Math.random() * h];
+      if (band < 0.85) return [Math.random() * w, Math.random() * h * 0.15];
+      return [Math.random() * w, h - Math.random() * h * 0.15];
+    };
+    const spawn = () => {
+      const [x, y] = edgePoint();
       return {
-        x: Math.random() * w,
-        y: anywhere ? Math.random() * h : -10,
-        r: star ? 2.5 + Math.random() * 3.5 : 0.7 + Math.random() * 1.6,
-        vy: 0.12 + Math.random() * 0.35,
-        sway: 0.25 + Math.random() * 0.6,
-        a: 0.25 + Math.random() * 0.55,
-        phase: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 0.004,
-        rot: Math.random() * Math.PI,
-        star,
-        purple: Math.random() < 0.22,
+        x,
+        y,
+        r: 0.8 + Math.random() * 1.6,
+        vx: (Math.random() - 0.5) * 0.06,
+        vy: 0.03 + Math.random() * 0.08,
+        a: 0.12 + Math.random() * 0.22,
+        life: 0,
+        span: 900 + Math.random() * 900, // frames before quietly fading out
       };
     };
 
@@ -41,55 +48,34 @@ export default function HeroParticles({ reducedMotion }) {
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const target = Math.round(Math.min(120, (w * h) / 11000));
-      while (flakes.length < target) flakes.push(spawn(true));
-      flakes.length = target;
-    };
-
-    const drawStar = (f, alpha) => {
-      ctx.save();
-      ctx.translate(f.x, f.y);
-      ctx.rotate(f.rot);
-      ctx.strokeStyle = f.purple ? `rgba(216,180,254,${alpha})` : `rgba(255,255,255,${alpha})`;
-      ctx.lineWidth = 0.9;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      for (let k = 0; k < 6; k++) {
-        const a = (k * Math.PI) / 3;
-        const cx = Math.cos(a);
-        const cy = Math.sin(a);
-        ctx.moveTo(0, 0);
-        ctx.lineTo(cx * f.r, cy * f.r);
-        // small side barbs
-        const bx = cx * f.r * 0.55;
-        const by = cy * f.r * 0.55;
-        const b = f.r * 0.3;
-        ctx.moveTo(bx, by);
-        ctx.lineTo(bx + Math.cos(a + 0.7) * b, by + Math.sin(a + 0.7) * b);
-        ctx.moveTo(bx, by);
-        ctx.lineTo(bx + Math.cos(a - 0.7) * b, by + Math.sin(a - 0.7) * b);
+      while (balls.length < COUNT) {
+        const b = spawn();
+        b.life = Math.random() * b.span;
+        balls.push(b);
       }
-      ctx.stroke();
-      ctx.restore();
     };
 
-    const tick = (t) => {
+    const tick = () => {
       ctx.clearRect(0, 0, w, h);
-      for (let i = 0; i < flakes.length; i++) {
-        const f = flakes[i];
-        f.y += f.vy;
-        f.x += Math.sin(t / 1800 + f.phase) * f.sway * 0.35;
-        f.rot += f.spin * 16;
-        if (f.y > h + 10 || f.x < -12 || f.x > w + 12) flakes[i] = spawn(false);
-        const alpha = f.a * (0.65 + 0.35 * Math.sin(t / 700 + f.phase));
-        if (f.star) {
-          drawStar(f, alpha);
-        } else {
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = f.purple ? `rgba(216,180,254,${alpha})` : `rgba(255,255,255,${alpha})`;
-          ctx.fill();
+      for (let i = 0; i < balls.length; i++) {
+        const b = balls[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.life += 1;
+        if (b.life > b.span || b.y > h + 6) {
+          balls[i] = spawn();
+          continue;
         }
+        // fade in and out over its life so none pops on or off
+        const t = b.life / b.span;
+        const alpha = b.a * Math.sin(Math.PI * t);
+        const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r * 2.2);
+        g.addColorStop(0, `rgba(255,255,255,${alpha})`);
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r * 2.2, 0, Math.PI * 2);
+        ctx.fill();
       }
       if (running) raf = requestAnimationFrame(tick);
     };

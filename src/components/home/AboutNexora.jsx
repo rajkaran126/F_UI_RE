@@ -31,8 +31,9 @@ export default function AboutNexora() {
 
   return (
     <section aria-labelledby="about-heading" className="container-x py-20 md:py-28">
-      <div className="grid gap-8 lg:grid-cols-[minmax(160px,1fr)_3fr] lg:gap-16">
-        <SectionLabel className="pt-3">{ABOUT.label}</SectionLabel>
+      <SectionLabel>{ABOUT.label}</SectionLabel>
+      <div className="mt-10 grid gap-8 md:mt-14 lg:grid-cols-[minmax(160px,1fr)_3fr] lg:gap-16">
+        <span className="hidden lg:block" aria-hidden />
         <div>
           <h2
             id="about-heading"

@@ -24,7 +24,7 @@ for (const it of items) {
   }
   const dest = path.join(outDir, `${it.out}.webp`);
   await fs.mkdir(path.dirname(dest), { recursive: true });
-  await sharp(m.file)
+  await sharp(path.join(dir, path.basename(m.file)))
     .rotate()
     .resize(it.w, it.h, { fit: 'cover', position: sharp.strategy.attention })
     .modulate({ saturation: 1.04 })

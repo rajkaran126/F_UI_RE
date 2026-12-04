@@ -22,7 +22,7 @@ function Tabs({ active, onChange, idBase }) {
     document.getElementById(`${idBase}-tab-${c.id}`)?.focus();
   };
   return (
-    <div role="tablist" aria-label="Collections" onKeyDown={onKeyDown} className="relative flex gap-2">
+    <div role="tablist" aria-label="Collections" onKeyDown={onKeyDown} className="relative inline-flex self-start rounded-full border border-line bg-white p-1 lg:self-auto">
       {COLLECTIONS.map((c) => {
         const selected = c.id === active;
         return (
@@ -35,8 +35,8 @@ function Tabs({ active, onChange, idBase }) {
             aria-controls={`${idBase}-panel`}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(c.id)}
-            className={`relative h-11 whitespace-nowrap rounded-full border px-5 text-[14px] font-bold transition-colors duration-500 ${
-              selected ? 'border-pitch text-white' : 'border-line text-pitch hover:border-pitch'
+            className={`relative h-10 whitespace-nowrap rounded-full px-5 text-[14px] font-semibold transition-colors duration-500 ${
+              selected ? 'text-white' : 'text-pitch/70 hover:text-pitch'
             }`}
           >
             {selected && (
@@ -54,7 +54,7 @@ function Tabs({ active, onChange, idBase }) {
   );
 }
 
-function CollectionBody({ id }) {
+function CollectionBody({ id, badge }) {
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['collection', id],
     queryFn: ({ signal }) => fetchCollection(id, { signal }),
@@ -98,7 +98,7 @@ function CollectionBody({ id }) {
             show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT_EXPO } },
           }}
         >
-          <ProductCard product={p} />
+          <ProductCard product={p} badge={badge} />
         </motion.div>
       ))}
     </motion.div>
@@ -130,7 +130,7 @@ export default function TheEdit() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
           >
-            <CollectionBody id={active} />
+            <CollectionBody id={active} badge={collection.badge} />
           </motion.div>
         </AnimatePresence>
       </div>
@@ -139,7 +139,7 @@ export default function TheEdit() {
         <Magnetic strength={14}>
           <Link
             to={collection.to}
-            className="group inline-flex h-14 min-w-[280px] items-center justify-between gap-10 rounded-full bg-pitch pl-7 pr-2 text-[16px] font-bold text-white"
+            className="group inline-flex h-11 min-w-[220px] items-center justify-between gap-8 rounded-full border border-pitch bg-white pl-5 pr-1.5 text-[14px] font-semibold text-pitch transition-colors hover:bg-offwhite"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -152,8 +152,8 @@ export default function TheEdit() {
                 {collection.cta}
               </motion.span>
             </AnimatePresence>
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-pitch">
-              <ArrowRight size={18} aria-hidden className="transition-transform duration-500 ease-out-expo group-hover:translate-x-0.5" />
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-pitch text-white">
+              <ArrowRight size={16} aria-hidden className="transition-transform duration-500 ease-out-expo group-hover:translate-x-0.5" />
             </span>
           </Link>
         </Magnetic>

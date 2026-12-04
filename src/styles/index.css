@@ -514,7 +514,7 @@ html.has-custom-cursor [contenteditable='true'] {
   transition: transform 1s var(--ease-out-expo), filter 0.8s var(--ease-out-expo);
 }
 .group:hover .zoom-img {
-  transform: scale(1.08);
+  transform: scale(1.12);
 }
 .corner-icon {
   opacity: 0;
@@ -538,6 +538,8 @@ html.has-custom-cursor [contenteditable='true'] {
 .service-icon-wrap {
   background: #0a0a0a;
   color: #ffffff;
+  /* faded outer ring around the circle */
+  box-shadow: 0 0 0 6px rgba(10, 10, 10, 0.06), 0 0 0 7px rgba(10, 10, 10, 0.08);
   transition: background-color 0.5s var(--ease-out-expo), box-shadow 0.5s var(--ease-out-expo);
 }
 .service-icon {
@@ -545,7 +547,7 @@ html.has-custom-cursor [contenteditable='true'] {
 }
 .service-cell:hover .service-icon-wrap {
   background: #9333ea;
-  box-shadow: 0 10px 24px -10px rgba(147, 51, 234, 0.6);
+  box-shadow: 0 0 0 6px rgba(147, 51, 234, 0.1), 0 0 0 7px rgba(147, 51, 234, 0.18);
 }
 .service-cell:hover .service-icon {
   transform: rotate(360deg);
@@ -642,3 +644,85 @@ html.has-custom-cursor [contenteditable='true'] {
 @keyframes orbit-spin {
   to { --orbit-angle: 360deg; }
 }
+
+/* ---------- hero 3D ring (CSS transforms only) ---------- */
+.ring3d-stage {
+  perspective: 1700px;
+  perspective-origin: 50% 32%;
+}
+.ring3d-scene,
+.ring3d-ring {
+  transform-style: preserve-3d;
+}
+.ring3d-ring {
+  will-change: transform;
+}
+.ring3d-card {
+  backface-visibility: visible; /* cards at the back show their image reversed */
+  cursor: pointer;
+}
+.ring3d-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, rgba(255, 255, 255, 0.35));
+  background: linear-gradient(170deg, color-mix(in srgb, var(--c) 10%, #141417) 0%, #0b0b0d 70%);
+  box-shadow: 0 0 22px -6px rgba(255, 255, 255, 0.16);
+  transition: border-color 0.5s var(--ease-out-expo), box-shadow 0.5s var(--ease-out-expo);
+}
+.ring3d-card[data-active='true'] > .ring3d-face {
+  border-color: color-mix(in srgb, var(--c) 70%, #ffffff);
+  box-shadow: 0 0 30px -8px color-mix(in srgb, var(--c) 45%, rgba(255, 255, 255, 0.3));
+}
+img.is-photo {
+  padding: 0 !important;
+}
+.ring3d-reflection {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  height: 42%;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.42), transparent 90%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.42), transparent 90%);
+}
+.ring3d-reflection-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 238%;
+  transform-origin: top;
+  transform: translateY(100%) scaleY(-1);
+}
+.ring3d-floor {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.06), transparent 75%);
+  border-radius: 50%;
+}
+/* desktop: the ring is large and fades out under the copy on the left */
+@media (min-width: 1024px) {
+  .ring3d-mask {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.18) 18%, rgba(0, 0, 0, 0.75) 36%, #000 50%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.18) 18%, rgba(0, 0, 0, 0.75) 36%, #000 50%);
+  }
+}
+
+/* light sheen that follows the pointer on tilt cards */
+.tilt { position: relative; }
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.22), transparent 55%);
+  transition: opacity 0.4s var(--ease-out-expo);
+  mix-blend-mode: soft-light;
+}
+.tilt[data-active='true'] .tilt-glare { opacity: 1; }
+.tilt[data-active='true'] { box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.45); }

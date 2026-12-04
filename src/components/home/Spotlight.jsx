@@ -17,7 +17,7 @@ function SpotlightCard({ product, index }) {
       data-cursor-label="Open"
       data-cursor-tone="light"
       aria-label={`${product.brand} ${product.name}, ${formatINR(product.price)}`}
-      className="group relative isolate flex h-full w-[min(78vw,360px)] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[24px] border border-white/10 bg-deep p-5 text-white lg:w-[min(27vw,400px)] lg:p-6"
+      className="group relative isolate flex aspect-square w-[min(84vw,360px)] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[22px] bg-deep p-5 text-white lg:w-[min(28vw,420px)] lg:p-6"
     >
       <ProductImage
         src={product.image}
@@ -28,7 +28,7 @@ function SpotlightCard({ product, index }) {
         className="absolute inset-0 -z-10"
         imgClassName="zoom-img h-full w-full object-cover"
       />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/40 to-transparent" aria-hidden />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/70 to-black/5" aria-hidden />
 
       <div className="flex items-start justify-between">
         <span className="tabular text-sm font-bold text-white/70">{pad2(index + 1)}</span>
@@ -37,15 +37,15 @@ function SpotlightCard({ product, index }) {
 
       <div>
         <p className="text-[13px] font-bold uppercase tracking-[0.18em] text-white/55">{product.brand}</p>
-        <h3 className="mt-1.5 text-[clamp(22px,1.9vw,30px)] font-bold leading-[1.1] tracking-[-0.03em]">{product.name}</h3>
-        <ul className="mt-4 flex flex-wrap gap-1.5">
+        <h3 className="mt-1 text-[clamp(20px,1.7vw,27px)] font-bold leading-[1.1] tracking-[-0.03em]">{product.name}</h3>
+        <ul className="mt-3 flex flex-wrap gap-1.5">
           {product.specs.map((s) => (
-            <li key={s} className="glass whitespace-nowrap rounded-full px-3 py-1 text-[12px] text-white/85">
+            <li key={s} className="glass whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] text-white/85">
               {s}
             </li>
           ))}
         </ul>
-        <div className="mt-5 flex items-center justify-between">
+        <div className="mt-4 flex items-center justify-between">
           <span className="tabular text-[22px] font-bold text-white">{formatINR(product.price)}</span>
           <span className="grid h-11 w-11 place-items-center rounded-full bg-white text-pitch transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden>
             <ArrowRight size={18} />
@@ -70,6 +70,7 @@ export default function Spotlight() {
       mm.add('(min-width: 1024px)', () => {
         if (reduced) return;
         const distance = () => Math.max(0, trackRef.current.scrollWidth - viewportRef.current.clientWidth);
+        // the whole row (heading + cards) moves left until the last card is in view
         gsap
           .timeline({
             defaults: { ease: 'none' },
@@ -83,7 +84,7 @@ export default function Spotlight() {
             },
           })
           .to(trackRef.current, { x: () => -distance() }, 0)
-          .fromTo(barRef.current, { scaleX: 0.12 }, { scaleX: 1 }, 0);
+          .fromTo(barRef.current, { scaleX: 0 }, { scaleX: 1 }, 0);
       });
     }, sectionRef);
     return () => ctx.revert();
@@ -94,7 +95,7 @@ export default function Spotlight() {
     if (window.matchMedia('(min-width: 1024px)').matches && !reduced) return;
     const el = e.currentTarget;
     const p = el.scrollWidth > el.clientWidth ? el.scrollLeft / (el.scrollWidth - el.clientWidth) : 1;
-    barRef.current.style.transform = `scaleX(${0.12 + 0.88 * p})`;
+    barRef.current.style.transform = `scaleX(${p})`;
   };
 
   return (
@@ -104,39 +105,35 @@ export default function Spotlight() {
       className="relative overflow-hidden text-white"
       style={{ background: 'linear-gradient(90deg, #0a0a0a 0%, #0e0e11 28%, #16161a 58%, #1c1b21 100%)' }}
     >
-      <div className="container-x grid min-h-[100svh] items-center gap-10 py-24 lg:grid-cols-[1fr_2fr] lg:gap-12 lg:py-20 lg:pt-28">
-        <div>
-          <SectionLabel tone="light">{SPOTLIGHT.label}</SectionLabel>
-          <h2 id="spotlight-heading" className="mt-6 text-[clamp(48px,5.6vw,96px)] font-bold leading-[0.95] tracking-[-0.045em]">
-            <span className="block text-white">{SPOTLIGHT.heading}</span>
-            <span className="block text-lilac">{SPOTLIGHT.headingAccent}</span>
-          </h2>
-          <p className="mt-8 max-w-[340px] text-[16px] leading-relaxed text-white/50">
-            {SPOTLIGHT.description.map((line, i) => (
-              <span key={i} className="block">
-                {line}
-              </span>
-            ))}
-          </p>
-        </div>
-
-        <div className="min-w-0">
-          <div
-            ref={viewportRef}
-            onScroll={onScroll}
-            className={`hide-scrollbar -mx-[var(--gutter)] px-[var(--gutter)] lg:mx-0 lg:px-0 ${
-              reduced ? 'overflow-x-auto' : 'overflow-x-auto lg:overflow-hidden spotlight-fade'
-            } snap-x snap-mandatory lg:snap-none`}
-          >
-            <div ref={trackRef} className="flex h-[min(68svh,600px)] gap-4 will-change-transform lg:gap-5">
-              {SPOTLIGHT_PRODUCTS.map((p, i) => (
-                <SpotlightCard key={p.id} product={p} index={i} />
-              ))}
+      <div className="container-x flex min-h-[100svh] flex-col justify-center py-24 lg:py-20 lg:pt-28">
+        <div
+          ref={viewportRef}
+          onScroll={onScroll}
+          className={`hide-scrollbar -mx-[var(--gutter)] px-[var(--gutter)] lg:mx-0 lg:px-0 ${reduced ? 'overflow-x-auto' : 'overflow-x-auto lg:overflow-visible'} snap-x snap-mandatory lg:snap-none`}
+        >
+          {/* the heading block travels with the cards, so it slides off to the left too */}
+          <div ref={trackRef} className="flex items-center gap-4 will-change-transform lg:gap-5">
+            <div className="w-[min(84vw,360px)] shrink-0 snap-start pr-4 lg:w-[min(30vw,460px)] lg:pr-10">
+              <SectionLabel tone="light">{SPOTLIGHT.label}</SectionLabel>
+              <h2 id="spotlight-heading" className="mt-6 whitespace-nowrap text-[clamp(38px,4.2vw,72px)] font-bold leading-none tracking-[-0.045em]">
+                <span className="text-white">{SPOTLIGHT.heading}</span> <span className="text-lilac">{SPOTLIGHT.headingAccent}</span>
+              </h2>
+              <p className="mt-16 max-w-[340px] text-[16px] leading-relaxed text-white/50">
+                {SPOTLIGHT.description.map((line, i) => (
+                  <span key={i} className="block">
+                    {line}
+                  </span>
+                ))}
+              </p>
             </div>
+            {SPOTLIGHT_PRODUCTS.map((p, i) => (
+              <SpotlightCard key={p.id} product={p} index={i} />
+            ))}
           </div>
-          <div className="relative mt-8 h-[2px] w-full overflow-hidden rounded-full bg-white/10" aria-hidden>
-            <div ref={barRef} className="h-full w-full origin-left bg-purple" style={{ transform: 'scaleX(0.12)' }} />
-          </div>
+        </div>
+        {/* progress line spans the full width, starting from the far left */}
+        <div className="relative mt-10 h-[2px] w-full overflow-hidden rounded-full bg-white/10" aria-hidden>
+          <div ref={barRef} className="h-full w-full origin-left bg-purple" style={{ transform: 'scaleX(0)' }} />
         </div>
       </div>
     </section>

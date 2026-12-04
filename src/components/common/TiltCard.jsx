@@ -2,15 +2,14 @@ import { useRef } from 'react';
 import { useFinePointer, useReducedMotion } from '../../hooks/useMediaQuery';
 
 /**
- * Leans toward the pointer (max `max` degrees) and springs back on leave.
+ * Leans toward the pointer (max `max` degrees), lifts slightly and shows a soft
+ * light sheen that follows the pointer; springs back on leave.
  * Pass `as` to render a Link or anchor; extra props go to that element.
  */
-export default function TiltCard({ as: Tag = 'div', max = 7, className = '', children, ...rest }) {
+export default function TiltCard({ as: Tag = 'div', max = 12, className = '', children, ...rest }) {
   const ref = useRef(null);
   const frame = useRef(0);
-  const fine = useFinePointer();
-  const reduced = useReducedMotion();
-  const enabled = fine && !reduced;
+  const enabled = useFinePointer() && !useReducedMotion();
 
   const onMove = (e) => {
     if (!enabled) return;
@@ -21,19 +20,22 @@ export default function TiltCard({ as: Tag = 'div', max = 7, className = '', chi
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
       el.dataset.active = 'true';
-      el.style.transform = `perspective(1000px) rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg)`;
+      el.style.transform = `perspective(900px) rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg) scale(1.025)`;
+      el.style.setProperty('--gx', `${((px + 0.5) * 100).toFixed(1)}%`);
+      el.style.setProperty('--gy', `${((py + 0.5) * 100).toFixed(1)}%`);
     });
   };
   const onLeave = () => {
     cancelAnimationFrame(frame.current);
     const el = ref.current;
     delete el.dataset.active;
-    el.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+    el.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) scale(1)';
   };
 
   return (
     <Tag ref={ref} className={`tilt ${className}`} onPointerMove={onMove} onPointerLeave={onLeave} {...rest}>
       {children}
+      <span className="tilt-glare" aria-hidden />
     </Tag>
   );
 }

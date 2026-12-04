@@ -1,12 +1,12 @@
 {
   "_comment": "Real product photos from Wikimedia Commons (free licences). output → source file title, crop size. Run: node scripts/import-photos.mjs <download-dir>",
   "items": [
-    { "out": "hero/smartphone", "src": "Back view of iPhone 16 Pro Max Natural Titanium.jpg", "w": 900, "h": 1200 },
-    { "out": "hero/laptop", "src": "Apple MacBook Pro (M3).jpg", "w": 900, "h": 1200 },
-    { "out": "hero/headphones", "src": "Apple AirPods Max 7.jpg", "w": 900, "h": 1200 },
-    { "out": "hero/smartwatch", "src": "Apple Watch Series 10.jpg", "w": 900, "h": 1200 },
-    { "out": "hero/tablet", "src": "About iPad Pro 13-inch (M4).jpg", "w": 900, "h": 1200 },
-    { "out": "hero/accessories", "src": "JUPW1107NP MagSafe 15W Wireless Charging Stand.jpg", "w": 900, "h": 1200 },
+    { "out": "hero/smartphone", "src": "Back view of iPhone 16 Pro Max Natural Titanium.jpg", "w": 800, "h": 1200 },
+    { "out": "hero/laptop", "src": "Apple MacBook Pro (M3).jpg", "w": 800, "h": 1200 },
+    { "out": "hero/headphones", "src": "Apple AirPods Max 2.jpg", "w": 800, "h": 1200 },
+    { "out": "hero/smartwatch", "src": "Apple Watch Series 10.jpg", "w": 800, "h": 1200 },
+    { "out": "hero/tablet", "src": "About iPad Pro 13-inch (M4).jpg", "w": 800, "h": 1200 },
+    { "out": "hero/accessories", "src": "JUPW1107NP MagSafe 15W Wireless Charging Stand.jpg", "w": 800, "h": 1200 },
 
     { "out": "departments/smartphones", "src": "Right view of iPhone 16 Pro Max Natural Titanium.jpg", "w": 1200, "h": 1400 },
     { "out": "departments/laptops", "src": "MacBook Pro 16 (M1 Pro, 2021) - Wikipedia.jpg", "w": 1600, "h": 1000 },

@@ -36,12 +36,13 @@ export const DEPARTMENTS_SECTION = {
   label: 'Departments',
   heading: 'Six aisles.',
   headingMuted: 'Nothing filler.',
+  helper: 'Pick a department to see every device we stock in it, with live prices and stock.',
 };
 
 export const COLLECTIONS = [
-  { id: 'editorial', label: "Editor's Pick", cta: "See all Editor's Pick", to: '/shop?collection=editors-pick' },
-  { id: 'trending', label: 'Trending', cta: 'See all Trending', to: '/shop?collection=trending' },
-  { id: 'new', label: 'Just Landed', cta: 'See all Just Landed', to: '/new-in' },
+  { id: 'editorial', label: "Editor's Pick", badge: "Editor's Pick", cta: "See all Editor's Pick", to: '/shop?collection=editors-pick' },
+  { id: 'trending', label: 'Trending', badge: 'Trending', cta: 'See all Trending', to: '/shop?collection=trending' },
+  { id: 'new', label: 'Just Landed', badge: 'New In', cta: 'See all Just Landed', to: '/new-in' },
 ];
 
 export const PROMOTION = {
@@ -62,8 +63,8 @@ export const PROMOTION = {
 export const SERVICES = [
   { icon: 'ShieldCheck', title: 'Sealed & genuine', text: 'Brand-sourced stock with serials you can verify with the manufacturer.' },
   { icon: 'Truck', title: 'Express by default', text: 'Free next-day delivery in metros on orders above ₹5,000.' },
-  { icon: 'RefreshCw', title: '7-day replacement', text: 'Dead on arrival or damaged in transit? We swap it, no questions.' },
-  { icon: 'Headset', title: 'Humans on call', text: 'Real specialists 24/7 who can tell you which model to skip.' },
+  { icon: 'RotateCw', title: '7-day replacement', text: 'Dead on arrival or damaged in transit? We swap it, no questions.' },
+  { icon: 'ChromeLike', title: 'Humans on call', text: 'Real specialists 24/7 who can tell you which model to skip.' },
 ];
 
 /** Challenge demonstration content — not verified commercial relationships. */
@@ -103,7 +104,7 @@ export const SPOTLIGHT = {
 export const DEFAULT_TESTIMONIAL = 'arjun';
 
 export const NEWSLETTER = {
-  label: 'DPRO',
+  label: 'The Drop',
   heading: 'One email a week.',
   headingMuted: "Only when it's worth it.",
   placeholder: 'you@domain.com',

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import Button from '../common/Button';
 import { DEPARTMENTS, DEPARTMENT_COUNT } from '../../data/departments';
@@ -42,10 +43,16 @@ export default function HeroContent({ index }) {
           <motion.p variants={line} className="mt-5 max-w-[400px] text-[16px] leading-relaxed sm:text-[18px] lg:mt-7 text-white/55">
             {d.description}
           </motion.p>
-          <motion.div variants={line} className="mt-7 lg:mt-9">
+          <motion.div variants={line} className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4 lg:mt-9">
             <Button to={ROUTES.category(d.slug)} variant="light" arrowColor="var(--accent)">
               {d.cta}
             </Button>
+            <Link
+              to={ROUTES.shop}
+              className="text-[15px] text-white/70 underline decoration-white/25 underline-offset-[6px] transition-colors hover:text-white hover:decoration-white"
+            >
+              Browse all {DEPARTMENT_COUNT} categories
+            </Link>
           </motion.div>
         </motion.div>
       </AnimatePresence>
