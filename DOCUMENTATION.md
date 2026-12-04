@@ -6,6 +6,62 @@ and how to change its content.
 
 ---
 
+## Implementation report
+
+### Technologies and tools used
+
+| Area | Technology / tool | Used for |
+|---|---|---|
+| Framework | **React 19** + **Vite 8** | Component UI, fast dev server and production builds |
+| Styling | **Tailwind CSS v4** + custom CSS | Design tokens, layout, 3D transforms, keyframe animations |
+| Routing | **React Router 7** | Homepage, catalog, PC Builder, offers, wishlist, cart, sign-in |
+| Animation | **GSAP 3** (ScrollTrigger, Draggable, Inertia) | Hero ring drag/throw/snap, scroll-linked effects, pinned Spotlight, marquees |
+| Animation | **Framer Motion** | Text transitions, tab pill, menus, card entrances |
+| 3D | **CSS 3D transforms** | Hero card ring and the standalone RingCarousel |
+| 3D | **three.js** | PC Builder 3D simulator; studio renders of every product |
+| State | **Zustand** (persisted) | Cart, wishlist, demo session, hero/UI state |
+| Data | **TanStack Query** | Async loading of collections, catalogue, search, newsletter |
+| Icons / fonts | **Lucide**, **Fontsource** (Inter Tight, Playfair Display, Carlito) | Icons and self-hosted fonts |
+| Images | **sharp**, **Playwright** (headless Chromium), **Wikimedia Commons API** | Rendering, cropping and converting images to WebP; sourcing freely licensed photos |
+| Testing | **Playwright** scripts | Screenshots and interaction checks at desktop, laptop, tablet and phone sizes |
+| Delivery | **Git/GitHub**, **Vercel** config, claude.ai artifact preview | Version control, deployment setup, live preview link |
+
+### Development steps
+
+1. **Scaffold and design system** — Vite + React project, Tailwind theme (black/white/purple palette, department accents), fonts, shared components and a central `src/data/` layer so all copy and prices are editable in one place.
+2. **Layout shell** — announcement bar, scroll progress, sticky navbar (dark over the hero, white after), search with `/` shortcut, mobile drawer, footer, custom cursor.
+3. **Hero** — built first as the signature piece; iterated from a 2D orbit to a true CSS-3D ring of 2:3 cards with reflections, a colour-flowing base, 4-second auto-advance tied to per-department timer lines, drag/keyboard control and scroll-driven exit.
+4. **Homepage sections** — marquee, Why Nexora scroll-reveal, departments bento with tilt cards, The Edit, Spotlight horizontal scroll, launch countdown, guarantees, partners, testimonials, newsletter.
+5. **Imagery** — modelled each product in three.js and rendered studio images (transparent / white backgrounds, plus a second angle for hover); added real Wikimedia Commons photos with a cropping script and automatic credits.
+6. **Extra pages** — catalogue with filters, Shop mega-menu, PC Builder with compatibility rules and a three.js 3D simulator, Offers, Wishlist, Cart, demo Sign In.
+7. **Review rounds** — applied many rounds of visual feedback (sizes, angles, colours, typography, spacing), each followed by screenshot checks.
+8. **Quality checks and delivery** — responsive and interaction tests in headless Chromium, live preview publishing, GitHub push, Vercel config and this documentation.
+
+### Key features implemented
+
+- Interactive **3D product ring** (drag, momentum, snapping, keyboard, auto-advance with coloured timers, reflections, light sweep, reversed back faces).
+- **Scroll-driven motion**: hero exit, word-by-word text reveal, pinned horizontal Spotlight, progress bar.
+- **Shop mega-menu** and a **filterable catalogue** of 24 products (search, sort, category, brand, price, rating).
+- **PC Builder** with socket / memory / form-factor / power compatibility checks and a **three.js 3D model** that reflects every choice.
+- **Commerce flows** on the client: wishlist, cart with coupons (NEXORA10, FLAT2000), persistent promo countdown, newsletter with validation, demo sign-in.
+- **Polish**: custom cursor with contextual labels, tilt cards with light sheen, hover image swap, magnetic buttons, marquees that pause per line, consistent purple section labels.
+- **Responsive and accessible**: works from 360px phones to large desktops; keyboard support, focus rings, ARIA labels, no horizontal overflow.
+
+### Challenges faced
+
+| Challenge | How it was handled |
+|---|---|
+| **No access to image sites** from the build environment, and Apple product photos are not free to reuse | Modelled and rendered every product in three.js; later sourced freely licensed real photos from Wikimedia Commons with an automated credits file. |
+| **Wikimedia rate-limiting** — most photo downloads were refused | Wrote a resumable, slow downloader with back-off; every slot falls back to a render so nothing breaks. |
+| **No MongoDB available** and a later switch to front-end only | Kept all data in local modules and `localStorage`; services are written so a REST API can be plugged in via `VITE_API_URL`. |
+| **Animations "not working"** for visitors with the OS reduce-motion setting on | Added a `RESPECT_REDUCED_MOTION` switch (off by default) so the designed interactions always run, while keeping the option to honour the setting. |
+| **3D ring sizing** — cards overlapping the navbar or the bottom row on shorter screens, clipping by the fade mask | Sized cards from both stage and window height, positioned the stage between the search bar and the department row, and verified at 1440×900 and 1280×720. |
+| **Hidden layout bugs** — a CSS rule overriding Tailwind colours, a stale ScrollTrigger navbar state, a grid wider than the phone screen | Found through screenshot reviews and measurements in headless Chromium, then fixed at the root cause. |
+| **Sandboxed preview** (no path routing, relative assets) | Added an artifact build with relative paths and an in-memory router. |
+| **GitHub push blocked** until the Claude GitHub App had access | Kept all work committed locally and pushed once access was granted. |
+
+---
+
 ## 1. Overview
 
 | | |
