@@ -311,7 +311,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
     >
       <div ref={proxyRef} className="pointer-events-none absolute h-px w-px opacity-0" aria-hidden />
       <div className="ring3d-floor pointer-events-none absolute left-1/2 top-[64%] h-[26%] w-[86%] -translate-x-1/2" aria-hidden />
-      <div ref={sceneRef} className="ring3d-scene absolute left-1/2 top-[50%]">
+      <div ref={sceneRef} className="ring3d-scene absolute left-1/2 top-[calc(50%-40px)]">
         <OrbitLine r={geo.r} h={geo.h} />
         <div ref={ringRef} className="ring3d-ring absolute inset-0">
           {DEPARTMENTS.map((d, i) => (
