@@ -8,13 +8,13 @@ import { EASE_OUT_EXPO } from '../../animations/gsap';
 
 const group = {
   initial: {},
-  animate: { transition: { staggerChildren: 0.07, delayChildren: 0.18 } },
+  animate: { transition: { staggerChildren: 0.09, delayChildren: 0.22 } },
   exit: { transition: { staggerChildren: 0.03 } },
 };
 const line = {
   initial: { opacity: 0, y: 36 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE_OUT_EXPO } },
-  exit: { opacity: 0, y: -28, transition: { duration: 0.35, ease: [0.4, 0, 1, 1] } },
+  animate: { opacity: 1, y: 0, transition: { duration: 1.05, ease: EASE_OUT_EXPO } },
+  exit: { opacity: 0, y: -28, transition: { duration: 0.45, ease: [0.4, 0, 1, 1] } },
 };
 
 /** Left-hand editorial copy, cross-faded in lockstep with the ring. */
