@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react';
 
-/** Small drifting flakes behind the hero. Canvas, ~60 particles, paused offscreen. */
+/**
+ * Small snowflakes hovering and drifting down behind the hero.
+ * Canvas, ~120 flakes max, paused offscreen. A third are six-armed flakes, the rest soft dots.
+ */
 export default function HeroParticles({ reducedMotion }) {
   const ref = useRef(null);
 
@@ -15,39 +18,78 @@ export default function HeroParticles({ reducedMotion }) {
     let running = true;
     const flakes = [];
 
+    const spawn = (anywhere) => {
+      const star = Math.random() < 0.35;
+      return {
+        x: Math.random() * w,
+        y: anywhere ? Math.random() * h : -10,
+        r: star ? 2.5 + Math.random() * 3.5 : 0.7 + Math.random() * 1.6,
+        vy: 0.12 + Math.random() * 0.35,
+        sway: 0.25 + Math.random() * 0.6,
+        a: 0.25 + Math.random() * 0.55,
+        phase: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.004,
+        rot: Math.random() * Math.PI,
+        star,
+        purple: Math.random() < 0.22,
+      };
+    };
+
     const resize = () => {
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const target = Math.round(Math.min(70, (w * h) / 18000));
+      const target = Math.round(Math.min(120, (w * h) / 11000));
       while (flakes.length < target) flakes.push(spawn(true));
       flakes.length = target;
     };
-    const spawn = (anywhere) => ({
-      x: Math.random() * w,
-      y: anywhere ? Math.random() * h : h + 10,
-      r: 0.6 + Math.random() * 1.6,
-      vx: (Math.random() - 0.5) * 0.18,
-      vy: -(0.08 + Math.random() * 0.28),
-      a: 0.15 + Math.random() * 0.5,
-      phase: Math.random() * Math.PI * 2,
-      purple: Math.random() < 0.3,
-    });
+
+    const drawStar = (f, alpha) => {
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rot);
+      ctx.strokeStyle = f.purple ? `rgba(216,180,254,${alpha})` : `rgba(255,255,255,${alpha})`;
+      ctx.lineWidth = 0.9;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const a = (k * Math.PI) / 3;
+        const cx = Math.cos(a);
+        const cy = Math.sin(a);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(cx * f.r, cy * f.r);
+        // small side barbs
+        const bx = cx * f.r * 0.55;
+        const by = cy * f.r * 0.55;
+        const b = f.r * 0.3;
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a + 0.7) * b, by + Math.sin(a + 0.7) * b);
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a - 0.7) * b, by + Math.sin(a - 0.7) * b);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
 
     const tick = (t) => {
       ctx.clearRect(0, 0, w, h);
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
-        f.x += f.vx + Math.sin(t / 2400 + f.phase) * 0.12;
         f.y += f.vy;
-        if (f.y < -10 || f.x < -10 || f.x > w + 10) flakes[i] = spawn(false);
-        const twinkle = 0.6 + 0.4 * Math.sin(t / 900 + f.phase);
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = f.purple ? `rgba(192,132,252,${f.a * twinkle})` : `rgba(255,255,255,${f.a * twinkle})`;
-        ctx.fill();
+        f.x += Math.sin(t / 1800 + f.phase) * f.sway * 0.35;
+        f.rot += f.spin * 16;
+        if (f.y > h + 10 || f.x < -12 || f.x > w + 12) flakes[i] = spawn(false);
+        const alpha = f.a * (0.65 + 0.35 * Math.sin(t / 700 + f.phase));
+        if (f.star) {
+          drawStar(f, alpha);
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = f.purple ? `rgba(216,180,254,${alpha})` : `rgba(255,255,255,${alpha})`;
+          ctx.fill();
+        }
       }
       if (running) raf = requestAnimationFrame(tick);
     };

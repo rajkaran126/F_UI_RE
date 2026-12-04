@@ -10,7 +10,7 @@
   --color-purple: #9333ea;
   --color-lilac: #c084fc;
 
-  --font-sans: 'Calibri', 'Carlito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter Tight', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-serif: 'Playfair Display', 'Times New Roman', Georgia, serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -180,17 +180,31 @@ img {
 .brand-mark {
   background: #ffffff;
   color: #0a0a0a;
-  box-shadow: inset 0 0 0 1px rgba(10, 10, 10, 0.12);
-  transition: background-color 0.4s var(--ease-out-expo), color 0.4s var(--ease-out-expo);
+  box-shadow: inset 0 0 0 1px rgba(10, 10, 10, 0.14);
+  transition: color 0.45s var(--ease-out-expo) 0.05s, box-shadow 0.5s var(--ease-out-expo), transform 0.5s var(--ease-out-expo);
+}
+/* purple layer that rises from the bottom on hover */
+.brand-mark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #7e22ce 0%, #9333ea 55%, #c084fc 100%);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.55s var(--ease-out-expo);
 }
 .nav-shell[data-solid='true'] .brand-mark {
-  box-shadow: inset 0 0 0 1px #0a0a0a;
+  box-shadow: inset 0 0 0 1.5px #0a0a0a;
 }
 .brand:hover .brand-mark,
 .brand:focus-visible .brand-mark {
-  background: #9333ea;
   color: #ffffff;
-  box-shadow: none;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px -6px rgba(147, 51, 234, 0.75), inset 0 0 0 1px rgba(192, 132, 252, 0.6);
+}
+.brand:hover .brand-mark::before,
+.brand:focus-visible .brand-mark::before {
+  transform: scaleY(1);
 }
 .badge {
   position: absolute;
@@ -440,10 +454,11 @@ html.has-custom-cursor [contenteditable='true'] {
 }
 
 /* ---------- reduced motion ---------- */
+/* Only active when RESPECT_REDUCED_MOTION (src/constants/motion.js) adds this class. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  html.respect-reduced-motion *,
+  html.respect-reduced-motion *::before,
+  html.respect-reduced-motion *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
@@ -519,8 +534,77 @@ html.has-custom-cursor [contenteditable='true'] {
 }
 
 .quote-font {
-  font-family: 'Archivo Black', 'Arial Black', sans-serif;
+  font-family: var(--font-sans);
+  font-weight: 900;
 }
 .review-font {
-  font-family: 'Inter Tight', 'Calibri', 'Carlito', sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* ---------- hero tiles ---------- */
+.hero-tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 12%;
+  border-radius: 28px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--c) 26%, #0e0e12) 0%, #0b0b0e 52%, color-mix(in srgb, var(--c) 16%, #060607) 100%) padding-box,
+    linear-gradient(135deg, var(--c) 0%, color-mix(in srgb, var(--c) 35%, #ffffff) 30%, color-mix(in srgb, var(--c) 30%, transparent) 62%, var(--c) 100%) border-box;
+  box-shadow: 0 30px 60px -32px color-mix(in srgb, var(--c) 70%, transparent);
+  transition: box-shadow 0.6s var(--ease-out-expo);
+}
+.ring-item[data-front='true'] > .ring-float > .hero-tile {
+  box-shadow:
+    0 0 46px -8px color-mix(in srgb, var(--c) 70%, transparent),
+    0 30px 60px -30px color-mix(in srgb, var(--c) 80%, transparent);
+}
+/* mirror reflection under each tile */
+.hero-reflection {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  height: 40%;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), transparent 88%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), transparent 88%);
+}
+.hero-reflection-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 250%;
+  transform-origin: top;
+  transform: translateY(100%) scaleY(-1);
+  filter: blur(0.6px);
+}
+
+/* colour-flowing orbit ring */
+@property --orbit-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.orbit-flow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from var(--orbit-angle), #9333ea, #3b82f6, #38bdf8, #22c55e, #f97316, #ec4899, #9333ea);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  animation: orbit-spin 6s linear infinite;
+  opacity: 0.9;
+}
+.orbit-flow--glow {
+  filter: blur(7px);
+  opacity: 0.75;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 4px));
+}
+@keyframes orbit-spin {
+  to { --orbit-angle: 360deg; }
 }
