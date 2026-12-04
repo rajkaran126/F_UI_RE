@@ -94,6 +94,25 @@ for (const name of PRODUCTS) {
   console.log('product', name);
 }
 
+// second camera angle of every product (shown on hover in The Edit)
+for (const name of PRODUCTS) {
+  const png = toBuffer(await page.evaluate((n) => window.renderProduct(n, { size: 1000, yaw: 1.05 }), name));
+  const trimmed = await sharp(png).trim({ threshold: 1 }).toBuffer();
+  const meta = await sharp(trimmed).metadata();
+  const side = Math.max(meta.width, meta.height) + 40;
+  const square = await sharp(trimmed)
+    .extend({
+      top: Math.floor((side - meta.height) / 2),
+      bottom: Math.ceil((side - meta.height) / 2),
+      left: Math.floor((side - meta.width) / 2),
+      right: Math.ceil((side - meta.width) / 2),
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .toBuffer();
+  await sharp(await sharp(square).resize(800, 800).toBuffer()).webp({ quality: 86, alphaQuality: 90 }).toFile(out('products', `${name}-alt.webp`));
+  console.log('alt', name);
+}
+
 for (const [dept, [product, accent, w, h]] of Object.entries(DEPARTMENTS)) {
   const png = toBuffer(
     await page.evaluate((a) => window.renderDepartment(a.product, a), { product, accent, width: w, height: h }),

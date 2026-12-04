@@ -229,6 +229,7 @@ export default function Navbar() {
   const searchRef = useRef(null);
   const [shopOpen, setShopOpen] = useState(false);
   const closeTimer = useRef(0);
+  const shopRef = useRef(null);
   const openShop = () => {
     clearTimeout(closeTimer.current);
     setShopOpen(true);
@@ -276,7 +277,7 @@ export default function Navbar() {
             <ul className="hidden items-center gap-7 lg:flex xl:gap-9">
               {PRIMARY_NAV.map((item) =>
                 item.label === 'Shop' ? (
-                  <li key={item.to} className="flex items-center gap-1" onMouseEnter={openShop} onMouseLeave={scheduleClose}>
+                  <li key={item.to} ref={shopRef} className="flex items-center gap-1" onMouseEnter={openShop} onMouseLeave={scheduleClose}>
                     <NavLink to={item.to} className="nav-link whitespace-nowrap">
                       {item.label}
                     </NavLink>
@@ -345,7 +346,7 @@ export default function Navbar() {
             </div>
           </div>
         </div>
-        <ShopMenu id="shop-menu" open={shopOpen} onClose={() => setShopOpen(false)} onEnter={openShop} onLeave={scheduleClose} />
+        <ShopMenu id="shop-menu" anchorRef={shopRef} open={shopOpen} onClose={() => setShopOpen(false)} onEnter={openShop} onLeave={scheduleClose} />
       </nav>
       <MobileDrawer open={drawer} onClose={closeDrawer} />
     </>

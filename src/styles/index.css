@@ -320,7 +320,6 @@ img.is-photo {
 /* ---------- departments ---------- */
 .dept-card {
   isolation: isolate;
-  border: 1px solid rgba(255, 255, 255, 0.06);
   transition: border-color 0.5s var(--ease-out-expo);
 }
 .dept-card::after {
@@ -335,11 +334,11 @@ img.is-photo {
   z-index: 3;
 }
 .dept-card img {
-  filter: brightness(0.86);
+  filter: saturate(0.95);
 }
 .dept-card:hover img,
 .dept-card:focus-visible img {
-  filter: brightness(1);
+  filter: saturate(1.05);
 }
 .dept-card:hover::after,
 .dept-card:focus-visible::after {
@@ -647,8 +646,8 @@ html.has-custom-cursor [contenteditable='true'] {
 
 /* ---------- hero 3D ring (CSS transforms only) ---------- */
 .ring3d-stage {
-  perspective: 1700px;
-  perspective-origin: 50% 32%;
+  perspective: 1150px; /* stronger perspective, as in the reference */
+  perspective-origin: 50% 46%;
 }
 .ring3d-scene,
 .ring3d-ring {
@@ -667,9 +666,9 @@ html.has-custom-cursor [contenteditable='true'] {
   height: 100%;
   overflow: hidden;
   border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--c) 45%, rgba(255, 255, 255, 0.35));
-  background: linear-gradient(170deg, color-mix(in srgb, var(--c) 10%, #141417) 0%, #0b0b0d 70%);
-  box-shadow: 0 0 22px -6px rgba(255, 255, 255, 0.16);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, rgba(255, 255, 255, 0.6));
+  background: #ffffff; /* white card behind every product */
+  box-shadow: 0 0 22px -6px rgba(255, 255, 255, 0.22);
   transition: border-color 0.5s var(--ease-out-expo), box-shadow 0.5s var(--ease-out-expo);
 }
 .ring3d-card[data-active='true'] > .ring3d-face {
@@ -726,3 +725,21 @@ img.is-photo {
 }
 .tilt[data-active='true'] .tilt-glare { opacity: 1; }
 .tilt[data-active='true'] { box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.45); }
+
+/* moving light sweep across each hero card: bottom-left → top-right */
+.ring3d-sweep {
+  position: absolute;
+  inset: -60%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(45deg, transparent 42%, rgba(255, 255, 255, 0.55) 49%, color-mix(in srgb, var(--c) 35%, rgba(255, 255, 255, 0.4)) 51%, transparent 58%);
+  mix-blend-mode: soft-light;
+  animation: ring-sweep 3.6s ease-in-out infinite;
+  animation-delay: var(--sweep-delay, 0s);
+}
+@keyframes ring-sweep {
+  0% { transform: translate(-38%, 38%); opacity: 0; }
+  15% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(38%, -38%); opacity: 0; }
+}

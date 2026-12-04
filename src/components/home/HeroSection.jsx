@@ -98,14 +98,14 @@ export default function HeroSection() {
     >
       <HeroParticles reducedMotion={reducedMotion} />
       <div className="container-x grid min-h-[calc(100svh-102px)] grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto] lg:min-h-[max(600px,calc(100svh-102px))]">
-        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-2 pt-10 lg:min-h-[470px] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:pt-4">
+        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-2 pt-10 lg:static lg:min-h-[470px] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:pt-4">
           <div ref={contentRef} className="relative z-10 min-h-[300px] sm:min-h-[340px] lg:min-h-[420px] lg:pb-6">
             <HeroContent index={index} />
           </div>
           {/* the ring dominates the hero; on desktop it extends under the copy and fades out there */}
           <div
             ref={ringWrapRef}
-            className="ring3d-mask relative h-[min(130vw,560px)] will-change-transform lg:absolute lg:-bottom-[2%] lg:-top-[4%] lg:-right-[4%] lg:left-[18%] lg:h-auto"
+            className="ring3d-mask relative h-[min(130vw,560px)] will-change-transform lg:absolute lg:bottom-[96px] lg:left-[22%] lg:right-[-3%] lg:top-[88px] lg:h-auto"
           >
             <CircularCarousel ref={carouselRef} reducedMotion={reducedMotion} progressRef={progressRef} />
           </div>

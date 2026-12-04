@@ -688,7 +688,7 @@ function frame(camera, object, dir, aspect, margin = 1.08, offsetY = 0) {
   return sphere;
 }
 
-window.renderProduct = (name, { size = 1000 } = {}) => {
+window.renderProduct = (name, { size = 1000, yaw = 0 } = {}) => {
   renderer.setPixelRatio(1);
   renderer.setSize(size, size, false);
   renderer.setClearColor(0x000000, 0);
@@ -696,6 +696,7 @@ window.renderProduct = (name, { size = 1000 } = {}) => {
   scene.environment = envTexture;
   lights(scene);
   const { group, dir } = BUILDERS[name]();
+  group.rotation.y += yaw;
   group.traverse((o) => o.isMesh && (o.castShadow = o.receiveShadow = true));
   scene.add(group);
   const camera = new THREE.PerspectiveCamera(28, 1);
@@ -711,25 +712,25 @@ window.renderDepartment = (name, { accent, width, height, shiftX = -0.08, shiftY
   scene.environment = envTexture;
   scene.background = canvasTexture(width, height, (ctx, w, h) => {
     const base = ctx.createLinearGradient(0, 0, 0, h);
-    base.addColorStop(0, '#141417');
-    base.addColorStop(1, '#050505');
+    base.addColorStop(0, '#ffffff');
+    base.addColorStop(1, '#ececef');
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, w, h);
-    const glow = ctx.createRadialGradient(w * 0.6, h * 0.42, 0, w * 0.6, h * 0.42, Math.max(w, h) * 0.55);
-    glow.addColorStop(0, accent + '40');
-    glow.addColorStop(0.5, accent + '10');
-    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    // faint department tint behind the product
+    const glow = ctx.createRadialGradient(w * 0.55, h * 0.42, 0, w * 0.55, h * 0.42, Math.max(w, h) * 0.6);
+    glow.addColorStop(0, accent + '1c');
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, w, h);
-    // soft contact shadow / floor sheen
-    const floor = ctx.createRadialGradient(w * 0.6, h * 0.8, 0, w * 0.6, h * 0.8, w * 0.35);
-    floor.addColorStop(0, 'rgba(255,255,255,0.07)');
-    floor.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = floor;
+    // soft contact shadow
+    const sh = ctx.createRadialGradient(w * 0.5, h * 0.86, 0, w * 0.5, h * 0.86, w * 0.32);
+    sh.addColorStop(0, 'rgba(0,0,0,0.10)');
+    sh.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.save();
-    ctx.translate(0, h * 0.8);
-    ctx.scale(1, 0.18);
-    ctx.translate(0, -h * 0.8);
+    ctx.translate(0, h * 0.86);
+    ctx.scale(1, 0.14);
+    ctx.translate(0, -h * 0.86);
+    ctx.fillStyle = sh;
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
   });
