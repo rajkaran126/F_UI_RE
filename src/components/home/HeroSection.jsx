@@ -10,11 +10,18 @@ import { useReducedMotion } from '../../hooks/useMediaQuery';
 
 const ANNOUNCEMENT_H = 36;
 
-function MouseGlyph() {
+/** Cursor-arrow glyph shown beside "Drag the ring". */
+function CursorGlyph() {
   return (
-    <svg width="16" height="24" viewBox="0 0 18 26" fill="none" aria-hidden>
-      <rect x="1" y="1" width="16" height="24" rx="8" stroke="currentColor" strokeWidth="1.4" />
-      <rect className="mouse-wheel" x="8" y="5.5" width="2" height="5" rx="1" fill="currentColor" />
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M4.04 3.27a.6.6 0 0 1 .78-.75l15.07 6.03a.6.6 0 0 1-.04 1.13l-5.98 1.8a1.2 1.2 0 0 0-.8.8l-1.8 5.98a.6.6 0 0 1-1.13.04L4.04 3.27Z"
+        fill="currentColor"
+        fillOpacity="0.18"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -90,8 +97,8 @@ export default function HeroSection() {
       style={{ '--accent': accent }}
     >
       <HeroParticles reducedMotion={reducedMotion} />
-      <div className="container-x grid min-h-[calc(100svh-102px)] grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto] lg:min-h-[max(680px,calc(100svh-102px))]">
-        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-2 pt-10 lg:min-h-[560px] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:pt-4">
+      <div className="container-x grid min-h-[calc(100svh-102px)] grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto] lg:min-h-[max(600px,calc(100svh-102px))]">
+        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-2 pt-10 lg:min-h-[470px] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:pt-4">
           <div ref={contentRef} className="relative z-10 min-h-[300px] sm:min-h-[340px] lg:min-h-[420px] lg:pb-6">
             <HeroContent index={index} />
           </div>
@@ -108,7 +115,7 @@ export default function HeroSection() {
           {/* six 4-second timer lines, one per department column */}
           <DepartmentSelector index={index} progressRef={progressRef} onSelect={(i) => carouselRef.current?.goTo(i)} />
           <p className="hidden shrink-0 items-center gap-3 text-[13px] text-white/55 lg:ml-auto lg:flex">
-            <MouseGlyph />
+            <CursorGlyph />
             Drag the ring
           </p>
           <a href="#marquee" className="hidden shrink-0 items-center gap-3 text-[13px] text-white/55 transition-colors hover:text-white lg:flex">
