@@ -108,8 +108,8 @@ export default function HeroSection() {
           y="200"
           textAnchor="middle"
           fill="none"
-          stroke="rgba(255,255,255,0.2)"
-          strokeWidth="1.1"
+          stroke="rgba(255,255,255,0.38)"
+          strokeWidth="1.5"
           style={{ font: "800 318px 'Inter Tight', sans-serif", letterSpacing: '-0.075em' }}
         >
           nexora
