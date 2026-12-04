@@ -156,9 +156,9 @@ Other scripts:
    - **Shop menu** — a 3:2 box under "Shop": six categories in one column (icon, name, tagline); next to them the hovered category's hero image on white with "02 / 06 · Laptops · Browse collection →".
 4. **Hero** —
    - Left: "01 / 06 — SMARTPHONES", headline (sans + italic serif), description, **Shop Smartphones** button with a round arrow button (department colour, white arrow) and a **Browse all 6 categories** link. Text swaps with a fade/slide when the department changes.
-   - Right: a **CSS-3D ring of six 2:3 cards** seen near eye level with a slight slant, white card faces, a diagonal light sweep, mirror reflections, and a colour-flowing orbit line that fades from front-left to back-right. Cards at the back show their image reversed. A soft glow in the front product's colour sits in the middle of the ring, densest at the centre and fading out a little beyond the front card. Cards are 2:3 and about 3.5 mm (14 px) larger than before. Drag/throw with momentum and snapping, click a card, arrow keys, gentle pointer parallax. The ring fades out under the text on the left.
-   - Background: a giant outlined **nexora** wordmark (faded white strokes only) blends into the bottom of the hero; the ring cards pass over it.
-   - Bottom row: six columns — a 4-second timer line; every line and the active number use only the colour of the department on screen (purple for Smartphones, orange for Headphones, …), then "01" and the name. When a line completes the ring turns to the next department. Then a cursor icon + "Drag the ring" and an animated scroll cue.
+   - Right: a **CSS-3D ring of six 2:3 cards** seen near eye level with a slight slant, white card faces, a diagonal light sweep, mirror reflections, and a colour-flowing orbit line that fades from front-left to back-right. Cards at the back show their image reversed. A soft glow in the front product's colour fills the base circle and sits in the middle of the ring, densest at the centre and fading out a little beyond the front card. Cards are 2:3 and about 3.5 mm (14 px) larger than before. Drag/throw with momentum and snapping, click a card, arrow keys, gentle pointer parallax. The ring fades out under the text on the left.
+   - Background: a smaller outlined **nexora** wordmark (about 62% of the hero width) (faded white strokes only) blends into the bottom of the hero; the ring cards pass over it.
+   - Bottom row: six columns — a 4-second timer line; only the line of the department on screen loads (the others stay empty), in that department's colour only (purple for Smartphones, orange for Headphones, …), then "01" and the name. When a line completes the ring turns to the next department. Then a cursor icon + "Drag the ring" and an animated scroll cue.
    - Background: a few small, soft, low-opacity white balls drifting slowly.
    - On scroll the ring shrinks and the copy fades (GSAP ScrollTrigger, reversible).
 5. **Promise marquee** — two lines of the six promises separated by small static purple diamonds; line 1 right→left, line 2 faster left→right; hovering a line eases only that line to a stop.
@@ -276,4 +276,7 @@ PC Builder compatibility and totals, cart coupons, demo sign-in flow.
 - Hero: CTA now has a round accent button with a white arrow (HeroContent.jsx).
 - Hero: large outlined "nexora" wordmark at the bottom, behind the ring (`.hero-wordmark`, HeroSection.jsx); the left fade over the ring now starts transparent so the wordmark isn't cut by a hard edge.
 - Hero: ring cards enlarged by about 3.5 mm (14 px).
-- Footer: "nexora" wordmark moved to about 0.5 cm (19 px) above the line over Back to Top.
+- Footer: "nexora" wordmark sits just above the line over Back to Top (about 0.1 cm / 4 px).
+- Hero: only the active department's timer line loads; previous lines no longer stay filled.
+- Hero: the base circle (orbit) is filled with a radial glow in the front product's colour.
+- Hero: the outlined wordmark is smaller.

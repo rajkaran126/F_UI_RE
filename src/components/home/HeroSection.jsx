@@ -99,7 +99,7 @@ export default function HeroSection() {
       <HeroParticles reducedMotion={reducedMotion} />
       {/* giant outlined wordmark blended into the bottom of the hero; the ring cards pass over it */}
       <svg
-        className="hero-wordmark pointer-events-none absolute bottom-[-3.5vw] left-1/2 w-[104%] max-w-none -translate-x-1/2 select-none"
+        className="hero-wordmark pointer-events-none absolute overflow-visible bottom-[-0.8vw] left-1/2 w-[62%] max-w-none -translate-x-1/2 select-none"
         viewBox="0 30 1000 172"
         aria-hidden
       >
@@ -108,7 +108,7 @@ export default function HeroSection() {
           y="200"
           textAnchor="middle"
           fill="none"
-          stroke="rgba(255,255,255,0.16)"
+          stroke="rgba(255,255,255,0.2)"
           strokeWidth="1.1"
           style={{ font: "800 318px 'Inter Tight', sans-serif", letterSpacing: '-0.075em' }}
         >

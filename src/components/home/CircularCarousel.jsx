@@ -48,10 +48,18 @@ function OrbitLine({ r, h, accent }) {
         <mask id="orbit-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={size} height={size}>
           <rect width={size} height={size} fill="url(#orbit-fade)" />
         </mask>
+        {/* glow filling the base circle: dense in the middle, fading out towards the rim */}
+        <radialGradient id="orbit-glow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0%" className="orbit-stop" style={{ stopColor: accent, stopOpacity: 0.9 }} />
+          <stop offset="45%" className="orbit-stop" style={{ stopColor: accent, stopOpacity: 0.55 }} />
+          <stop offset="80%" className="orbit-stop" style={{ stopColor: accent, stopOpacity: 0.2 }} />
+          <stop offset="100%" className="orbit-stop" style={{ stopColor: accent, stopOpacity: 0 }} />
+        </radialGradient>
         <filter id="orbit-blur" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="8" />
         </filter>
       </defs>
+      <circle cx={c} cy={c} r={r} fill="url(#orbit-glow)" className="orbit-glow" />
       <g mask="url(#orbit-mask)">
         <circle cx={c} cy={c} r={r} fill="none" stroke="url(#orbit-colors)" strokeWidth="12" opacity="0.5" filter="url(#orbit-blur)" />
         <circle cx={c} cy={c} r={r} fill="none" stroke="url(#orbit-colors)" strokeWidth="5" />
