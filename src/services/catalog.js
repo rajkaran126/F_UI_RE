@@ -1,0 +1,25 @@
+import { PRODUCTS } from '../data/products';
+import { API_URL, http } from './http';
+
+const byNewest = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
+
+const LOCAL_COLLECTIONS = {
+  editorial: () => PRODUCTS.filter((p) => p.editorsPick),
+  trending: () => PRODUCTS.filter((p) => p.trendingScore > 0).sort((a, b) => b.trendingScore - a.trendingScore),
+  new: () => [...PRODUCTS].sort(byNewest),
+};
+
+/** Collection ids: 'editorial' | 'trending' | 'new' */
+export async function fetchCollection(id, { signal } = {}) {
+  if (API_URL) return http(`/api/products/${id}`, { signal });
+  const pick = LOCAL_COLLECTIONS[id];
+  if (!pick) throw new Error(`Unknown collection "${id}"`);
+  return pick().slice(0, 8);
+}
+
+export async function searchProducts(query, { signal } = {}) {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  if (API_URL) return http(`/api/products/search?q=${encodeURIComponent(q)}`, { signal });
+  return PRODUCTS.filter((p) => `${p.name} ${p.brand} ${p.category}`.toLowerCase().includes(q)).slice(0, 6);
+}

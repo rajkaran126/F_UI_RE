@@ -1,0 +1,67 @@
+import { lazy, Suspense, useEffect } from 'react';
+import { Route, Routes, useLocation } from 'react-router-dom';
+import AnnouncementBar from './components/layout/AnnouncementBar';
+import ScrollProgress from './components/layout/ScrollProgress';
+import Navbar from './components/layout/Navbar';
+import Footer from './components/layout/Footer';
+import CustomCursor from './components/common/CustomCursor';
+import Home from './pages/Home';
+import { ROUTES } from './constants/routes';
+
+// Future pages: routes are registered now, designs arrive in later phases.
+const ComingSoon = lazy(() => import('./pages/ComingSoon'));
+
+const FUTURE_ROUTES = [
+  [ROUTES.shop, 'Shop'],
+  ['/shop/:slug', 'Department'],
+  [ROUTES.newIn, 'New In'],
+  [ROUTES.pcBuilder, 'PC Builder'],
+  [ROUTES.offers, 'Offers'],
+  [ROUTES.search, 'Search'],
+  [ROUTES.signIn, 'Sign In'],
+  [ROUTES.register, 'Create Account'],
+  [ROUTES.profile, 'Profile'],
+  [ROUTES.orders, 'Orders'],
+  [ROUTES.wishlist, 'Wishlist'],
+  [ROUTES.cart, 'Cart'],
+  [ROUTES.contact, 'Contact'],
+  [ROUTES.faq, 'FAQ'],
+  ['/newsletter/unsubscribe', 'Unsubscribe'],
+];
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname]);
+  return null;
+}
+
+export default function App() {
+  return (
+    <>
+      <a href="#main" className="sr-only-focusable fixed left-4 top-4 z-[100] rounded bg-white px-4 py-2 text-black">
+        Skip to content
+      </a>
+      <ScrollToTop />
+      <AnnouncementBar />
+      <header className="sticky top-0 z-50">
+        <ScrollProgress />
+        <Navbar />
+      </header>
+      <main id="main" tabIndex={-1} className="outline-none">
+        <Suspense fallback={<div className="min-h-[60vh]" />}>
+          <Routes>
+            <Route path={ROUTES.home} element={<Home />} />
+            {FUTURE_ROUTES.map(([path, title]) => (
+              <Route key={path} path={path} element={<ComingSoon title={title} />} />
+            ))}
+            <Route path="*" element={<ComingSoon title="Not found" notFound />} />
+          </Routes>
+        </Suspense>
+      </main>
+      <Footer />
+      <CustomCursor />
+    </>
+  );
+}
