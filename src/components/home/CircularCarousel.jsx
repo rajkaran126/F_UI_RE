@@ -19,7 +19,7 @@ const PARALLAX = 5; // max degrees the ring leans toward the pointer
  */
 function OrbitLine({ r, h }) {
   if (!r) return null;
-  const size = r * 2 + 40;
+  const size = r * 2 + 80;
   const c = size / 2;
   return (
     <svg
@@ -43,19 +43,20 @@ function OrbitLine({ r, h }) {
         {/* after rotateX(90deg), SVG bottom = towards the viewer, so bottom-left = front-left */}
         <linearGradient id="orbit-fade" x1="0" y1="1" x2="1" y2="0">
           <stop offset="0%" stopColor="#fff" stopOpacity="1" />
-          <stop offset="50%" stopColor="#fff" stopOpacity="0.6" />
-          <stop offset="100%" stopColor="#fff" stopOpacity="0.1" />
+          <stop offset="50%" stopColor="#fff" stopOpacity="0.68" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0.22" />
         </linearGradient>
         <mask id="orbit-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={size} height={size}>
           <rect width={size} height={size} fill="url(#orbit-fade)" />
         </mask>
         <filter id="orbit-blur" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="6" />
+          <feGaussianBlur stdDeviation="8" />
         </filter>
       </defs>
       <g mask="url(#orbit-mask)">
-        <circle cx={c} cy={c} r={r} fill="none" stroke="url(#orbit-colors)" strokeWidth="10" opacity="0.6" filter="url(#orbit-blur)" />
-        <circle cx={c} cy={c} r={r} fill="none" stroke="url(#orbit-colors)" strokeWidth="3.5" />
+        <circle cx={c} cy={c} r={r} fill="none" stroke="url(#orbit-colors)" strokeWidth="24" opacity="0.55" filter="url(#orbit-blur)" />
+        {/* lies flat and is seen at a steep angle, so ~12px drawn reads as a ~3mm band */}
+        <circle cx={c} cy={c} r={r} fill="none" stroke="url(#orbit-colors)" strokeWidth="12" />
       </g>
     </svg>
   );
@@ -169,7 +170,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
       const sw = stage.clientWidth;
       const sh = stage.clientHeight;
       const s = state.current;
-      s.w = Math.round(Math.max(170, Math.min(sw * 0.27, sh * 0.54, window.innerHeight * 0.34, 340)));
+      s.w = Math.round(Math.max(170, Math.min(sw * 0.27, sh * 0.54, window.innerHeight * 0.34, 340)) + 12); // +6px per side
       s.r = Math.round(s.w * RADIUS_FACTOR);
       const h = Math.round(s.w * 1.5); // 2:3
       const scene = sceneRef.current;
@@ -311,7 +312,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
     >
       <div ref={proxyRef} className="pointer-events-none absolute h-px w-px opacity-0" aria-hidden />
       <div className="ring3d-floor pointer-events-none absolute left-1/2 top-[64%] h-[26%] w-[86%] -translate-x-1/2" aria-hidden />
-      <div ref={sceneRef} className="ring3d-scene absolute left-1/2 top-[calc(50%-40px)]">
+      <div ref={sceneRef} className="ring3d-scene absolute left-1/2 top-[calc(50%-54px)]">
         <OrbitLine r={geo.r} h={geo.h} />
         <div ref={ringRef} className="ring3d-ring absolute inset-0">
           {DEPARTMENTS.map((d, i) => (
