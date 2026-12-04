@@ -22,11 +22,15 @@ export default function DepartmentSelector({ index, onSelect, progressRef }) {
                 className={`flex w-full flex-col items-start gap-2.5 text-left transition-colors duration-500 ${active ? 'text-white' : 'text-white/45 hover:text-white/80'}`}
               >
                 {/* timer line in the department's own colour */}
-                <span className="relative block h-[2px] w-full overflow-hidden rounded-full" style={{ background: `${d.accent}33` }} aria-hidden>
-                  <span className="absolute inset-0 origin-left rounded-full" style={{ background: d.accent, transform: `scaleX(${fill})` }} />
+                {/* every line uses only the colour of the department on screen */}
+                <span className="relative block h-[2px] w-full overflow-hidden rounded-full bg-white/12" aria-hidden>
+                  <span
+                    className="absolute inset-0 origin-left rounded-full transition-colors duration-700"
+                    style={{ background: DEPARTMENTS[index].accent, transform: `scaleX(${fill})` }}
+                  />
                 </span>
                 <span className="flex flex-col whitespace-nowrap">
-                  <span className="tabular text-[11px] font-semibold" style={{ color: active ? d.accent : 'rgba(255,255,255,0.4)' }}>
+                  <span className="tabular text-[11px] font-semibold" style={{ color: active ? DEPARTMENTS[index].accent : 'rgba(255,255,255,0.4)' }}>
                     {pad2(i + 1)}
                   </span>
                   <span className="mt-0.5 text-[13px]">{d.name}</span>
