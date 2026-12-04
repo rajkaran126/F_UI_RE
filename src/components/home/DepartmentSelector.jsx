@@ -29,7 +29,7 @@ export default function DepartmentSelector({ index, onSelect, progressRef }) {
                   <span className="tabular text-[11px] font-semibold" style={{ color: active ? d.accent : 'rgba(255,255,255,0.4)' }}>
                     {pad2(i + 1)}
                   </span>
-                  <span className="mt-0.5 text-[14px]">{d.name}</span>
+                  <span className="mt-0.5 text-[13px]">{d.name}</span>
                 </span>
               </button>
             </li>

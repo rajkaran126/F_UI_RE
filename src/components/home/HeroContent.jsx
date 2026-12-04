@@ -24,7 +24,7 @@ export default function HeroContent({ index }) {
     <div className="grid" aria-live="polite" aria-atomic="true">
       <AnimatePresence initial={false}>
         <motion.div key={d.id} variants={group} initial="initial" animate="animate" exit="exit" className="[grid-area:1/1]">
-          <motion.p variants={line} className="section-label tabular flex items-center gap-3 text-white/60">
+          <motion.p variants={line} className="section-label tabular flex items-center gap-2.5 !text-[10.5px] !tracking-[0.2em] text-white/60">
             <span className="text-white">{pad2(index + 1)}</span>
             <span>/ {pad2(DEPARTMENT_COUNT)}</span>
             <span className="h-px w-8 bg-white/30" aria-hidden />
