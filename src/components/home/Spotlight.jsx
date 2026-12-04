@@ -21,6 +21,7 @@ function SpotlightCard({ product, index }) {
     >
       <ProductImage
         src={product.image}
+        photo={product.photo}
         fallbackExt="webp"
         alt=""
         priority={index < 2}
@@ -97,7 +98,12 @@ export default function Spotlight() {
   };
 
   return (
-    <section ref={sectionRef} aria-labelledby="spotlight-heading" className="relative overflow-hidden bg-pitch text-white">
+    <section
+      ref={sectionRef}
+      aria-labelledby="spotlight-heading"
+      className="relative overflow-hidden text-white"
+      style={{ background: 'linear-gradient(90deg, #0a0a0a 0%, #0e0e11 28%, #16161a 58%, #1c1b21 100%)' }}
+    >
       <div className="container-x grid min-h-[100svh] items-center gap-10 py-24 lg:grid-cols-[1fr_2fr] lg:gap-12 lg:py-20 lg:pt-28">
         <div>
           <SectionLabel tone="light">{SPOTLIGHT.label}</SectionLabel>
@@ -119,7 +125,7 @@ export default function Spotlight() {
             ref={viewportRef}
             onScroll={onScroll}
             className={`hide-scrollbar -mx-[var(--gutter)] px-[var(--gutter)] lg:mx-0 lg:px-0 ${
-              reduced ? 'overflow-x-auto' : 'overflow-x-auto lg:overflow-hidden lg:rounded-[24px]'
+              reduced ? 'overflow-x-auto' : 'overflow-x-auto lg:overflow-hidden spotlight-fade'
             } snap-x snap-mandatory lg:snap-none`}
           >
             <div ref={trackRef} className="flex h-[min(68svh,600px)] gap-4 will-change-transform lg:gap-5">

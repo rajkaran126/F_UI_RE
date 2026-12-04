@@ -22,6 +22,7 @@ export default function ProductCard({ product }) {
         <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] border border-line bg-offwhite transition-colors duration-500 group-hover:border-[#C084FC]">
           <ProductImage
             src={product.image}
+            photo={product.photo}
             alt=""
             className="absolute inset-0 block p-8"
             imgClassName="zoom-img h-full w-full object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.18)]"

@@ -8,7 +8,7 @@ import { DEPARTMENTS } from '../../data/departments';
 import { useUiStore } from '../../store/useUiStore';
 import { useReducedMotion } from '../../hooks/useMediaQuery';
 
-const HEADER_H = 66;
+const ANNOUNCEMENT_H = 36;
 
 export default function HeroSection() {
   const index = useUiStore((s) => s.heroIndex);
@@ -27,8 +27,9 @@ export default function HeroSection() {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const rect = sectionRef.current?.getBoundingClientRect();
-      setOverHero(Boolean(rect && rect.bottom > HEADER_H + 1));
+      // Dark bar only while the announcement strip is still on screen; once it has
+      // scrolled away the bar turns white (and stays sticky) for the rest of the page.
+      setOverHero(window.scrollY < ANNOUNCEMENT_H - 4);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -93,11 +94,8 @@ export default function HeroSection() {
         <div ref={footRef} className="relative z-10 grid items-center gap-4 pb-7 pt-4 lg:grid-cols-[1fr_auto_1fr] lg:pb-9">
           <span className="hidden lg:block" aria-hidden />
           <div className="min-w-0">
-            {/* 4-second auto-advance timer */}
-            <div className="relative mx-auto mb-3 h-px w-full max-w-[560px] overflow-hidden bg-white/15" aria-hidden>
-              <div ref={progressRef} className="h-full w-full origin-left bg-gradient-to-r from-white/40 to-white/90" style={{ transform: 'scaleX(0)' }} />
-            </div>
-            <DepartmentSelector index={index} onSelect={(i) => carouselRef.current?.goTo(i)} />
+            {/* six 4-second timer lines, one above each department */}
+            <DepartmentSelector index={index} progressRef={progressRef} onSelect={(i) => carouselRef.current?.goTo(i)} />
           </div>
           <a
             href="#marquee"

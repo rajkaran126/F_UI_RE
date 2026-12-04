@@ -16,6 +16,7 @@ export default function DepartmentCard({ dept, large = false, className = '' }) 
     >
       <ProductImage
         src={dept.departmentImage}
+        photo={dept.departmentPhoto}
         fallbackExt="jpg"
         alt=""
         className="absolute inset-0 -z-10"

@@ -81,12 +81,27 @@ function CollectionBody({ id }) {
     );
   }
   if (!data?.length) return <EmptyState title="Nothing here yet." />;
+  // cards enter one by one, left to right
   return (
-    <div className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
+    <motion.div
+      className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4"
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount: 0.2 }}
+      variants={{ show: { transition: { staggerChildren: 0.12 } } }}
+    >
       {data.map((p) => (
-        <ProductCard key={p.id} product={p} />
+        <motion.div
+          key={p.id}
+          variants={{
+            hidden: { opacity: 0, y: 34 },
+            show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT_EXPO } },
+          }}
+        >
+          <ProductCard product={p} />
+        </motion.div>
       ))}
-    </div>
+    </motion.div>
   );
 }
 
