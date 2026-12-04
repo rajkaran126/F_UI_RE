@@ -57,6 +57,10 @@ img {
   outline-offset: 3px;
   border-radius: 4px;
 }
+/* form fields show focus on their purple box border instead of a second ring on the input */
+.field-box input:focus-visible {
+  outline: none;
+}
 
 .container-x {
   width: 100%;

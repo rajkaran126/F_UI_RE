@@ -35,7 +35,7 @@ export default function SignIn() {
     }
   };
 
-  const field = 'flex h-12 items-center gap-3 rounded-xl border border-line px-4 transition-colors focus-within:border-purple';
+  const field = 'field-box flex h-12 items-center gap-3 rounded-xl border border-line px-4 transition-colors focus-within:border-purple';
 
   return (
     <section className="container-x flex justify-center pb-28 pt-14 md:pt-20">

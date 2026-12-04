@@ -191,11 +191,12 @@ Global: custom cursor (dot + lagging ring; grows on links, labelled circle on ca
 - Summary: chosen-part chips, power use, parts total and price; **Add PC to cart** activates when every slot is filled and compatible.
 - Starts with Vertex V9 9900X + Flash 1TB (146 W, ₹50,800).
 
-### Offers, Wishlist, Cart, Sign In
+### Offers, Wishlist, Cart, Sign In, Create Account
 - **Offers**: NEXORA10 (10% off first order, min ₹5,000) and FLAT2000 (₹2,000 off, min ₹50,000) with copy buttons.
 - **Wishlist**: sign-in prompt when signed out; saved devices when signed in.
 - **Cart**: empty state; otherwise items (including custom PC builds), quantity controls, coupon field, subtotal/discount/delivery/total. Checkout is marked "coming soon".
-- **Sign In**: email + password, demo credentials shown on the card.
+- **Sign In**: email + password, demo credentials shown on the card. Also accepts accounts made on Create Account.
+- **Create Account** (`/register`): same card design as Sign In — full name, email, optional phone, password with a 4-step strength meter and show/hide toggle, confirm password (green tick when they match), and a terms checkbox. Every field is validated with a message under it; the first invalid field gets focus. A duplicate email shows "An account with this email already exists". On success the user is signed in ("Hi, <name>" in the navbar) and returned home. Demo only: accounts are stored in this browser's localStorage with a SHA-256 hash of the password, never the password itself (`src/services/auth.js` → replace with `POST /api/auth/register`).
 
 ---
 
@@ -283,3 +284,4 @@ PC Builder compatibility and totals, cart coupons, demo sign-in flow.
 - Cursor: dot and ring are purple on every background (no more black on white sections).
 - Hero: the lower part of the outlined "nexora" wordmark fades out more, and the department names in the timer row are brighter, so the names read above the wordmark.
 - Hero: slower, calmer movement — the ring turns in 1.5 s (was 1.15 s) and the headline text animates in 1.05 s (was 0.8 s).
+- New page: Create Account (`/register`) in the Sign In design, with validation, a password strength meter and sign-in with the new account.

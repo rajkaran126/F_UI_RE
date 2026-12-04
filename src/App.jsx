@@ -17,11 +17,11 @@ const Offers = lazy(() => import('./pages/Offers'));
 const Wishlist = lazy(() => import('./pages/Wishlist'));
 const Cart = lazy(() => import('./pages/Cart'));
 const SignIn = lazy(() => import('./pages/SignIn'));
+const CreateAccount = lazy(() => import('./pages/CreateAccount'));
 
 const FUTURE_ROUTES = [
   ['/shop/:slug/:product', 'Product'],
   [ROUTES.search, 'Search'],
-  [ROUTES.register, 'Create Account'],
   [ROUTES.profile, 'Profile'],
   [ROUTES.orders, 'Orders'],
   [ROUTES.contact, 'Contact'],
@@ -70,6 +70,7 @@ export default function App() {
             <Route path={ROUTES.wishlist} element={<Wishlist />} />
             <Route path={ROUTES.cart} element={<Cart />} />
             <Route path={ROUTES.signIn} element={<SignIn />} />
+            <Route path={ROUTES.register} element={<CreateAccount />} />
             {FUTURE_ROUTES.map(([path, title]) => (
               <Route key={path} path={path} element={<ComingSoon title={title} />} />
             ))}
