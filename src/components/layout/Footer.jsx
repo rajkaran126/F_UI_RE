@@ -4,6 +4,7 @@ import Newsletter from '../home/Newsletter';
 import SocialIcon from '../common/SocialIcon';
 import { CONTACT, COPYRIGHT, SOCIALS } from '../../data/content';
 import { FOOTER_NAV } from '../../constants/routes';
+import { RESPECT_REDUCED_MOTION } from '../../constants/motion';
 
 function Wordmark() {
   // SVG text keeps the wordmark exactly full-width at every viewport size.
@@ -22,7 +23,7 @@ function Wordmark() {
         textLength="986"
         lengthAdjust="spacing"
         fill="url(#wordmark-gradient)"
-        style={{ font: '700 282px Calibri, Carlito, sans-serif', letterSpacing: '-0.02em' }}
+        style={{ font: "800 262px 'Inter Tight', sans-serif", letterSpacing: '-0.04em' }}
       >
         NEXORA
       </text>
@@ -32,7 +33,7 @@ function Wordmark() {
 
 export default function Footer() {
   const backToTop = () => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = RESPECT_REDUCED_MOTION && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     document.getElementById('main')?.focus({ preventScroll: true });
   };

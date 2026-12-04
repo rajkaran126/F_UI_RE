@@ -10,15 +10,6 @@ import { useReducedMotion } from '../../hooks/useMediaQuery';
 
 const HEADER_H = 66;
 
-function MouseGlyph() {
-  return (
-    <svg width="18" height="26" viewBox="0 0 18 26" fill="none" aria-hidden>
-      <rect x="1" y="1" width="16" height="24" rx="8" stroke="currentColor" strokeWidth="1.4" />
-      <rect className="mouse-wheel" x="8" y="5.5" width="2" height="5" rx="1" fill="currentColor" />
-    </svg>
-  );
-}
-
 export default function HeroSection() {
   const index = useUiStore((s) => s.heroIndex);
   const setOverHero = useUiStore((s) => s.setOverHero);
@@ -28,6 +19,7 @@ export default function HeroSection() {
   const contentRef = useRef(null);
   const footRef = useRef(null);
   const carouselRef = useRef(null);
+  const progressRef = useRef(null);
   const accent = DEPARTMENTS[index].accent;
 
   // navbar reads "over hero" to decide between its black and white states
@@ -94,16 +86,19 @@ export default function HeroSection() {
             <HeroContent index={index} />
           </div>
           <div ref={ringWrapRef} className="relative h-[min(92vw,440px)] will-change-transform lg:h-[min(64vh,640px)]">
-            <CircularCarousel ref={carouselRef} reducedMotion={reducedMotion} />
+            <CircularCarousel ref={carouselRef} reducedMotion={reducedMotion} progressRef={progressRef} />
           </div>
         </div>
 
         <div ref={footRef} className="relative z-10 grid items-center gap-4 pb-7 pt-4 lg:grid-cols-[1fr_auto_1fr] lg:pb-9">
-          <p className="hidden items-center gap-3 text-[13px] text-white/55 lg:flex">
-            <MouseGlyph />
-            Drag the ring
-          </p>
-          <DepartmentSelector index={index} onSelect={(i) => carouselRef.current?.goTo(i)} />
+          <span className="hidden lg:block" aria-hidden />
+          <div className="min-w-0">
+            {/* 4-second auto-advance timer */}
+            <div className="relative mx-auto mb-3 h-px w-full max-w-[560px] overflow-hidden bg-white/15" aria-hidden>
+              <div ref={progressRef} className="h-full w-full origin-left bg-gradient-to-r from-white/40 to-white/90" style={{ transform: 'scaleX(0)' }} />
+            </div>
+            <DepartmentSelector index={index} onSelect={(i) => carouselRef.current?.goTo(i)} />
+          </div>
           <a
             href="#marquee"
             className="hidden items-center justify-end gap-3 text-[13px] text-white/55 transition-colors hover:text-white lg:flex"
