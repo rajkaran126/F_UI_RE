@@ -1,12 +1,12 @@
-import { PRODUCTS } from '../data/products';
+import { JUST_LANDED, PRODUCTS } from '../data/products';
 import { API_URL, http } from './http';
 
 const byNewest = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
 
 const LOCAL_COLLECTIONS = {
-  editorial: () => PRODUCTS.filter((p) => p.editorsPick),
+  editorial: () => PRODUCTS.filter((p) => p.editorsPick).sort((a, b) => a.editorsPick - b.editorsPick),
   trending: () => PRODUCTS.filter((p) => p.trendingScore > 0).sort((a, b) => b.trendingScore - a.trendingScore),
-  new: () => [...PRODUCTS].sort(byNewest),
+  new: () => [...JUST_LANDED].sort(byNewest),
 };
 
 /** Collection ids: 'editorial' | 'trending' | 'new' */

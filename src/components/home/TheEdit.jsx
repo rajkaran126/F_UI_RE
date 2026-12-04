@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import SectionLabel from '../common/SectionLabel';
 import EmptyState from '../common/EmptyState';
+import Magnetic from '../common/Magnetic';
 import ProductCard from '../common/ProductCard';
 import { COLLECTIONS } from '../../data/content';
 import { fetchCollection } from '../../services/catalog';
@@ -119,23 +120,29 @@ export default function TheEdit() {
         </AnimatePresence>
       </div>
 
-      <Link
-        to={collection.to}
-        className="group mt-10 flex items-center justify-between border-b border-pitch pb-4 text-lg font-bold"
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={collection.cta}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}
+      <div className="mt-12 flex justify-center">
+        <Magnetic strength={14}>
+          <Link
+            to={collection.to}
+            className="group inline-flex h-14 min-w-[280px] items-center justify-between gap-10 rounded-full bg-pitch pl-7 pr-2 text-[16px] font-bold text-white"
           >
-            {collection.cta}
-          </motion.span>
-        </AnimatePresence>
-        <ArrowRight size={22} aria-hidden className="transition-transform duration-500 ease-out-expo group-hover:translate-x-1.5" />
-      </Link>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={collection.cta}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}
+              >
+                {collection.cta}
+              </motion.span>
+            </AnimatePresence>
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-pitch">
+              <ArrowRight size={18} aria-hidden className="transition-transform duration-500 ease-out-expo group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+        </Magnetic>
+      </div>
     </section>
   );
 }

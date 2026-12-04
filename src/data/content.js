@@ -4,28 +4,32 @@
  */
 export const ANNOUNCEMENT = 'Welcome to Nexora – UI reverse engineering challenge. Good luck!';
 
-export const MARQUEE_LINES = {
-  primary: 'TECH WITHOUT COMPROMISE.',
-  secondary: 'ONLY WHAT MATTERS.',
-};
+/** Promise strip — both lines use the same list, separated by a purple sparkle. */
+export const MARQUEE_PROMISES = [
+  'Free express delivery over ₹5,000',
+  '7-day replacement',
+  'Genuine serial numbers',
+  'No-cost EMI on cards',
+  'Ships in 24 hours',
+  'Sealed manufacturer warranty',
+];
 
 export const ABOUT = {
-  label: 'Nexora',
-  // `emphasis` is rendered in the italic serif, the rest muted then solid.
-  lead: 'Technology worth owning.',
-  emphasis: 'Nothing unnecessary.',
-  body: 'Nexora brings together thoughtfully selected electronics that earn their place in your everyday life.',
+  label: 'Why Nexora',
+  /**
+   * Revealed word by word on scroll. PROVISIONAL — the brief gave only the opening
+   * ("We carry fewer devices…") and the ending ("…more certainty."); replace with the
+   * reference wording when available.
+   */
+  statement:
+    'We carry fewer devices than most stores — on purpose. Every one is tested, compared and argued over by people who use it daily, so you shop with less noise and more certainty.',
 };
 
-/**
- * PLACEHOLDER — the four information blocks were not supplied with the brief.
- * Neutral demonstration copy only; no invented figures. Replace freely.
- */
-export const INFO_BLOCKS = [
-  { index: '01', title: 'Curated, not catalogued', text: 'Placeholder — each department is edited down to the devices worth recommending.' },
-  { index: '02', title: 'Straight answers', text: 'Placeholder — plain-language specs and honest comparisons on every product.' },
-  { index: '03', title: 'Genuine stock', text: 'Placeholder — sourced through authorised channels, sealed and verifiable.' },
-  { index: '04', title: 'Looked after', text: 'Placeholder — delivery, replacements and support handled by people.' },
+export const STATS = [
+  { value: '24', label: 'Flagship devices in stock' },
+  { value: '6', label: 'Curated categories' },
+  { value: '24h', label: 'Dispatch window' },
+  { value: '7-day', label: 'Replacement guarantee' },
 ];
 
 export const DEPARTMENTS_SECTION = {
@@ -41,7 +45,7 @@ export const COLLECTIONS = [
 ];
 
 export const PROMOTION = {
-  label: '/ Nexora Launch Special',
+  label: 'Nexora Launch Special',
   headline: '10% off',
   subline: 'your first device.',
   description: 'Get 10% off on your first order. Minimum order ₹5,000.',
@@ -89,6 +93,13 @@ export const TESTIMONIALS = [
     product: 'Apple Watch Series 10',
   },
 ];
+export const SPOTLIGHT = {
+  label: 'Spotlight',
+  heading: 'Built to be',
+  headingAccent: 'held.',
+  description: ['The devices our team reaches for first.', 'Scroll to move through them — each', 'opens with full specs and live stock.'],
+};
+
 export const DEFAULT_TESTIMONIAL = 'arjun';
 
 export const NEWSLETTER = {
@@ -100,7 +111,7 @@ export const NEWSLETTER = {
 };
 
 export const CONTACT = {
-  address: ['Nexora Headquarters', 'Koramangala, Bangalore 560034.'],
+  address: 'Nexora HQ, Koramangala, Bangalore 560034',
   phone: '+91 1800-NEXORA',
   phoneHref: 'tel:+911800639672',
   email: 'support@nexora.com',

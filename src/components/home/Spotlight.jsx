@@ -1,0 +1,138 @@
+import { useLayoutEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { gsap } from '../../animations/gsap';
+import SectionLabel from '../common/SectionLabel';
+import ProductImage from '../common/ProductImage';
+import { SPOTLIGHT } from '../../data/content';
+import { SPOTLIGHT_PRODUCTS } from '../../data/products';
+import { ROUTES } from '../../constants/routes';
+import { formatINR, pad2 } from '../../utils/format';
+import { useReducedMotion } from '../../hooks/useMediaQuery';
+
+function SpotlightCard({ product, index }) {
+  return (
+    <Link
+      to={ROUTES.category(product.slug)}
+      data-cursor-label="Open"
+      data-cursor-tone="light"
+      aria-label={`${product.brand} ${product.name}, ${formatINR(product.price)}`}
+      className="group relative isolate flex h-full w-[min(78vw,360px)] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[24px] border border-white/10 bg-deep p-5 text-white lg:w-[min(27vw,400px)] lg:p-6"
+    >
+      <ProductImage
+        src={product.image}
+        fallbackExt="webp"
+        alt=""
+        priority={index < 2}
+        className="absolute inset-0 -z-10"
+        imgClassName="zoom-img h-full w-full object-cover"
+      />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/40 to-transparent" aria-hidden />
+
+      <div className="flex items-start justify-between">
+        <span className="tabular text-sm font-bold text-white/70">{pad2(index + 1)}</span>
+        <span className="glass rounded-full px-3.5 py-1.5 text-[12px] font-bold text-white/90">{product.category}</span>
+      </div>
+
+      <div>
+        <p className="text-[13px] font-bold uppercase tracking-[0.18em] text-white/55">{product.brand}</p>
+        <h3 className="mt-1.5 text-[clamp(22px,1.9vw,30px)] font-bold leading-[1.1] tracking-[-0.03em]">{product.name}</h3>
+        <ul className="mt-4 flex flex-wrap gap-1.5">
+          {product.specs.map((s) => (
+            <li key={s} className="glass whitespace-nowrap rounded-full px-3 py-1 text-[12px] text-white/85">
+              {s}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-5 flex items-center justify-between">
+          <span className="tabular text-[22px] font-bold text-white">{formatINR(product.price)}</span>
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-white text-pitch transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden>
+            <ArrowRight size={18} />
+          </span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+export default function Spotlight() {
+  const sectionRef = useRef(null);
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const barRef = useRef(null);
+  const reduced = useReducedMotion();
+
+  // Desktop: pin the section and translate the track sideways while scrolling down.
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 1024px)', () => {
+        if (reduced) return;
+        const distance = () => Math.max(0, trackRef.current.scrollWidth - viewportRef.current.clientWidth);
+        gsap
+          .timeline({
+            defaults: { ease: 'none' },
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top top',
+              end: () => `+=${distance() * 1.1}`,
+              pin: true,
+              scrub: 0.6,
+              invalidateOnRefresh: true,
+            },
+          })
+          .to(trackRef.current, { x: () => -distance() }, 0)
+          .fromTo(barRef.current, { scaleX: 0.12 }, { scaleX: 1 }, 0);
+      });
+    }, sectionRef);
+    return () => ctx.revert();
+  }, [reduced]);
+
+  // Mobile / reduced motion: native horizontal scroller drives the same progress line.
+  const onScroll = (e) => {
+    if (window.matchMedia('(min-width: 1024px)').matches && !reduced) return;
+    const el = e.currentTarget;
+    const p = el.scrollWidth > el.clientWidth ? el.scrollLeft / (el.scrollWidth - el.clientWidth) : 1;
+    barRef.current.style.transform = `scaleX(${0.12 + 0.88 * p})`;
+  };
+
+  return (
+    <section ref={sectionRef} aria-labelledby="spotlight-heading" className="relative overflow-hidden bg-pitch text-white">
+      <div className="container-x grid min-h-[100svh] items-center gap-10 py-24 lg:grid-cols-[1fr_2fr] lg:gap-12 lg:py-20 lg:pt-28">
+        <div>
+          <SectionLabel tone="light">{SPOTLIGHT.label}</SectionLabel>
+          <h2 id="spotlight-heading" className="mt-6 text-[clamp(48px,5.6vw,96px)] font-bold leading-[0.95] tracking-[-0.045em]">
+            <span className="block text-white">{SPOTLIGHT.heading}</span>
+            <span className="block text-lilac">{SPOTLIGHT.headingAccent}</span>
+          </h2>
+          <p className="mt-8 max-w-[340px] text-[16px] leading-relaxed text-white/50">
+            {SPOTLIGHT.description.map((line, i) => (
+              <span key={i} className="block">
+                {line}
+              </span>
+            ))}
+          </p>
+        </div>
+
+        <div className="min-w-0">
+          <div
+            ref={viewportRef}
+            onScroll={onScroll}
+            className={`hide-scrollbar -mx-[var(--gutter)] px-[var(--gutter)] lg:mx-0 lg:px-0 ${
+              reduced ? 'overflow-x-auto' : 'overflow-x-auto lg:overflow-hidden lg:rounded-[24px]'
+            } snap-x snap-mandatory lg:snap-none`}
+          >
+            <div ref={trackRef} className="flex h-[min(68svh,600px)] gap-4 will-change-transform lg:gap-5">
+              {SPOTLIGHT_PRODUCTS.map((p, i) => (
+                <SpotlightCard key={p.id} product={p} index={i} />
+              ))}
+            </div>
+          </div>
+          <div className="relative mt-8 h-[2px] w-full overflow-hidden rounded-full bg-white/10" aria-hidden>
+            <div ref={barRef} className="h-full w-full origin-left bg-purple" style={{ transform: 'scaleX(0.12)' }} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

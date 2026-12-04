@@ -1,0 +1,130 @@
+/* RingCarousel — self-contained styles (no Tailwind needed). */
+.rc {
+  --rc-accent: #12b8ff;
+  --rc-bg: #03070c;
+  --rc-tilt: -9deg; /* camera tilt: more negative = looking further down onto the ring */
+  --rc-card-w: 260px;
+  --rc-card-h: 340px;
+  position: relative;
+  width: 100%;
+  padding: 40px 0 28px;
+  color: #e8f1f8;
+  font-family: 'Inter', system-ui, sans-serif;
+  background: radial-gradient(60% 55% at 50% 48%, rgba(18, 120, 255, 0.22), rgba(18, 184, 255, 0.05) 45%, transparent 70%), var(--rc-bg);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (max-width: 639px) {
+  .rc { --rc-card-w: 210px; --rc-card-h: 290px; }
+}
+.rc-stage {
+  position: relative;
+  height: calc(var(--rc-card-h) + 150px);
+  perspective: 1500px;
+  perspective-origin: 50% 40%;
+  touch-action: pan-y;
+  cursor: grab;
+  outline: none;
+}
+.rc-stage[data-dragging='true'] { cursor: grabbing; }
+.rc-scene {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: var(--rc-card-w);
+  height: var(--rc-card-h);
+  margin: calc(var(--rc-card-h) / -2) 0 0 calc(var(--rc-card-w) / -2);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rc-tilt));
+}
+.rc-ring {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.rc-floor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  overflow: visible;
+  pointer-events: none;
+}
+.rc-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(160, 210, 255, 0.14);
+  background: linear-gradient(160deg, rgba(22, 32, 46, 0.96), rgba(6, 11, 18, 0.98) 70%);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+  transition: border-color 0.35s, box-shadow 0.35s;
+  will-change: opacity, filter;
+}
+.rc-card.is-active {
+  border-color: var(--rc-accent);
+  box-shadow:
+    0 0 0 1px var(--rc-accent),
+    0 0 34px rgba(18, 184, 255, 0.45),
+    inset 0 0 28px rgba(18, 184, 255, 0.18);
+}
+.rc-meta {
+  display: flex;
+  justify-content: space-between;
+  font: 500 11px/1 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  color: rgba(200, 225, 245, 0.55);
+  text-transform: uppercase;
+}
+.rc-card.is-active .rc-meta span:first-child { color: var(--rc-accent); }
+.rc-art {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: var(--rc-accent);
+  padding: 8px 0;
+}
+.rc-art svg { width: 64%; height: auto; max-height: 100%; filter: drop-shadow(0 0 10px rgba(18, 184, 255, 0.35)); }
+.rc-divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(160, 210, 255, 0.3), transparent); margin-bottom: 14px; }
+.rc-name { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #f2f8fc; }
+.rc-spec { margin-top: 5px; font-size: 12px; color: rgba(190, 210, 228, 0.55); line-height: 1.4; }
+
+.rc-nav {
+  position: absolute;
+  top: 46%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(160, 210, 255, 0.22);
+  background: rgba(8, 14, 22, 0.7);
+  color: #d6e9f7;
+  cursor: pointer;
+  transition: color 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.rc-nav:hover { color: var(--rc-accent); border-color: var(--rc-accent); box-shadow: 0 0 18px rgba(18, 184, 255, 0.35); }
+.rc-nav--prev { left: max(12px, 3vw); }
+.rc-nav--next { right: max(12px, 3vw); }
+.rc-nav:focus-visible,
+.rc-dot:focus-visible,
+.rc-stage:focus-visible { outline: 2px solid var(--rc-accent); outline-offset: 3px; }
+
+.rc-dots { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
+.rc-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(160, 210, 255, 0.25);
+  cursor: pointer;
+  transition: background 0.3s, box-shadow 0.3s, width 0.3s;
+}
+.rc-dot[aria-current='true'] { width: 22px; background: var(--rc-accent); box-shadow: 0 0 12px var(--rc-accent); }
+.rc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

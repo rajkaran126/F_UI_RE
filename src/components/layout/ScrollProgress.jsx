@@ -38,7 +38,7 @@ export default function ScrollProgress() {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={0}
-      className="relative z-[2] h-[3px] w-full bg-pitch"
+      className="relative z-[2] h-[3px] w-full bg-transparent"
     >
       <div
         ref={barRef}

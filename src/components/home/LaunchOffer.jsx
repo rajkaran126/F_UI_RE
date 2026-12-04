@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
-import Button from '../common/Button';
+import { Link } from 'react-router-dom';
+import SectionLabel from '../common/SectionLabel';
 import CountdownTimer from './CountdownTimer';
 import { PROMOTION } from '../../data/content';
 import { getPromotionExpiry } from '../../services/promotions';
@@ -33,7 +34,7 @@ export default function LaunchOffer() {
   };
 
   return (
-    <section aria-labelledby="offer-heading" className="container-x">
+    <section aria-labelledby="offer-heading" className="container-x pt-24 md:pt-32">
       <div
         className="relative overflow-hidden rounded-[28px] px-7 py-12 text-white md:px-12 md:py-16 xl:px-16"
         style={{ background: 'linear-gradient(100deg, #050505 0%, #0a0a0a 34%, #2a0d4a 72%, #5b1a9c 100%)' }}
@@ -45,7 +46,7 @@ export default function LaunchOffer() {
         />
         <div className="relative grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
           <div>
-            <p className="section-label text-lilac">{PROMOTION.label}</p>
+            <SectionLabel tone="light">{PROMOTION.label}</SectionLabel>
             <h2 id="offer-heading" className="mt-6 text-[clamp(56px,7vw,120px)] font-bold leading-[0.92] tracking-[-0.05em]">
               {PROMOTION.headline}
               <span className="mt-1 block text-[0.62em] leading-[1] tracking-[-0.045em] text-lilac">{PROMOTION.subline}</span>
@@ -67,9 +68,12 @@ export default function LaunchOffer() {
                   {copied ? 'Coupon code copied to clipboard' : ''}
                 </span>
               </div>
-              <Button to={ROUTES.shop} variant="light">
+              <Link
+                to={ROUTES.shop}
+                className="px-3 text-[15px] font-bold text-white underline-offset-[6px] transition-colors hover:text-lilac hover:underline"
+              >
                 Start Shopping
-              </Button>
+              </Link>
             </div>
           </div>
           <CountdownTimer expiresAt={expiresAt} />

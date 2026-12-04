@@ -226,10 +226,10 @@ function laptop() {
   return { group: g, dir: new THREE.Vector3(0, 0.42, 1) };
 }
 
-function headphones() {
+function headphones({ shell = 0xe4e1dc, cushion = 0xbdb8b1 } = {}) {
   const g = new THREE.Group();
-  const shellMat = mat.plastic(0xe4e1dc);
-  const cushionMat = mat.matte(0xbdb8b1, 0.85);
+  const shellMat = mat.plastic(shell);
+  const cushionMat = mat.matte(cushion, 0.85);
   const metal = mat.silver();
 
   const cup = (side) => {
@@ -529,7 +529,133 @@ function accessories() {
   return { group: g, dir: new THREE.Vector3(0, 0.35, 1) };
 }
 
-const BUILDERS = { smartphone, laptop, headphones, smartwatch, tablet, accessories };
+function foldWallpaper() {
+  return canvasTexture(1400, 1200, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, '#0b1d3a');
+    g.addColorStop(0.5, '#2d1b69');
+    g.addColorStop(1, '#0a0a14');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9; i++) {
+      const r = ctx.createRadialGradient(w * (0.15 + i * 0.09), h * (0.3 + (i % 3) * 0.2), 0, w * (0.15 + i * 0.09), h * (0.3 + (i % 3) * 0.2), 260);
+      r.addColorStop(0, ['rgba(56,189,248,0.55)', 'rgba(192,132,252,0.6)', 'rgba(236,72,153,0.45)'][i % 3]);
+      r.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = r;
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.font = '600 150px Helvetica, Arial, sans-serif';
+    ctx.fillText('12:30', 90, 260);
+  });
+}
+
+/** Book-style foldable, opened ~150°. */
+function foldable() {
+  const g = new THREE.Group();
+  const W = 0.68, H = 1.55, D = 0.05;
+  const tex = foldWallpaper();
+  const half = (side) => {
+    const h = new THREE.Group();
+    const body = new THREE.Mesh(slab(W, H, D, 0.07, 0.015), mat.graphite());
+    body.position.x = (side * W) / 2;
+    const glass = new THREE.Mesh(slab(W - 0.03, H - 0.03, 0.004, 0.06, 0.001), mat.glass());
+    glass.position.set((side * W) / 2, 0, D / 2 + 0.001);
+    const t = tex.clone();
+    t.needsUpdate = true;
+    t.repeat.set(0.5, 1);
+    t.offset.set(side < 0 ? 0 : 0.5, 0);
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.06, H - 0.08), mat.screen(t));
+    screen.position.set((side * (W - 0.02)) / 2, 0, D / 2 + 0.0035);
+    h.add(body, glass, screen);
+    h.rotation.y = -side * 0.28;
+    return h;
+  };
+  g.add(half(-1), half(1));
+  const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, H - 0.02, 32), mat.graphite());
+  hinge.position.z = -0.03;
+  g.add(hinge);
+  g.rotation.set(-0.08, 0.32, 0.04);
+  return { group: g, dir: new THREE.Vector3(0, 0.1, 1) };
+}
+
+/** True-wireless earbuds with an open charging case. */
+function earbuds() {
+  const g = new THREE.Group();
+  const black = mat.plastic(0x1c1c1f);
+  const satin = new THREE.MeshPhysicalMaterial({ color: 0x2a2a2e, metalness: 0.3, roughness: 0.35, clearcoat: 0.8 });
+  const caseBase = new THREE.Mesh(new RoundedBoxGeometry(1.1, 0.5, 0.48, 8, 0.2), black);
+  caseBase.position.set(-0.2, -0.32, -0.2);
+  const lid = new THREE.Mesh(new RoundedBoxGeometry(1.1, 0.24, 0.48, 8, 0.11), black);
+  lid.position.set(-0.2, 0.02, -0.44);
+  lid.rotation.x = -1.2;
+  g.add(caseBase, lid);
+  const bud = (x, rotY) => {
+    const b = new THREE.Group();
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.26, 48, 32), satin);
+    shell.scale.set(1, 0.86, 0.8);
+    const face = new THREE.Mesh(new THREE.CircleGeometry(0.15, 40), new THREE.MeshPhysicalMaterial({ color: 0x3a3a40, metalness: 0.8, roughness: 0.25 }));
+    face.position.z = 0.206;
+    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.18, 32), mat.matte(0x111113, 0.8));
+    nozzle.rotation.x = Math.PI / 2;
+    nozzle.position.z = -0.24;
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.018, 20), new THREE.MeshBasicMaterial({ color: 0xc084fc }));
+    dot.position.set(0.09, 0.07, 0.212);
+    b.add(shell, face, nozzle, dot);
+    b.position.set(x, 0.08, 0.45);
+    b.rotation.y = rotY;
+    return b;
+  };
+  g.add(bud(-0.32, 0.4), bud(0.38, -0.25));
+  g.rotation.set(0.25, -0.3, 0);
+  return { group: g, dir: new THREE.Vector3(0, 0.35, 1) };
+}
+
+function tvPicture() {
+  return canvasTexture(1920, 1080, (ctx, w, h) => {
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#120a2e');
+    sky.addColorStop(0.55, '#6d28d9');
+    sky.addColorStop(0.75, '#f97316');
+    sky.addColorStop(1, '#1a0b05');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+    const sun = ctx.createRadialGradient(w * 0.62, h * 0.66, 0, w * 0.62, h * 0.66, 260);
+    sun.addColorStop(0, 'rgba(255,236,200,1)');
+    sun.addColorStop(0.25, 'rgba(255,170,90,0.9)');
+    sun.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = sun;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#07040f';
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 40) ctx.lineTo(x, h * 0.74 - Math.abs(Math.sin(x / 210)) * 160 - Math.sin(x / 90) * 30);
+    ctx.lineTo(w, h);
+    ctx.fill();
+  });
+}
+
+/** Slim OLED television on a pedestal stand. */
+function tv() {
+  const g = new THREE.Group();
+  const W = 3.2, H = 1.82;
+  const panel = new THREE.Mesh(slab(W, H, 0.04, 0.03, 0.01), mat.graphite());
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.05, H - 0.05), mat.screen(tvPicture()));
+  screen.position.z = 0.021;
+  const back = new THREE.Mesh(new RoundedBoxGeometry(W * 0.7, H * 0.55, 0.12, 4, 0.04), mat.graphite());
+  back.position.set(0, -0.2, -0.08);
+  const neck = new THREE.Mesh(new RoundedBoxGeometry(0.5, 0.36, 0.08, 4, 0.03), mat.graphite());
+  neck.position.set(0, -H / 2 - 0.1, -0.05);
+  const base = new THREE.Mesh(new RoundedBoxGeometry(1.4, 0.05, 0.6, 4, 0.02), mat.graphite());
+  base.position.set(0, -H / 2 - 0.29, 0);
+  g.add(panel, screen, back, neck, base);
+  g.rotation.y = -0.38;
+  return { group: g, dir: new THREE.Vector3(0, 0.12, 1) };
+}
+
+const headphonesDark = () => headphones({ shell: 0x2a2a2e, cushion: 0x1d1d20 });
+
+const BUILDERS = { smartphone, laptop, headphones, smartwatch, tablet, accessories, foldable, earbuds, tv, headphonesDark };
 
 /* ---------- rendering ---------- */
 function lights(scene, accent) {
@@ -578,7 +704,7 @@ window.renderProduct = (name, { size = 1000 } = {}) => {
   return renderer.domElement.toDataURL('image/png');
 };
 
-window.renderDepartment = (name, { accent, width, height }) => {
+window.renderDepartment = (name, { accent, width, height, shiftX = -0.08, shiftY = 0.06, margin = 1.55 }) => {
   renderer.setPixelRatio(1);
   renderer.setSize(width, height, false);
   const scene = new THREE.Scene();
@@ -612,8 +738,8 @@ window.renderDepartment = (name, { accent, width, height }) => {
   scene.add(group);
   const camera = new THREE.PerspectiveCamera(28, width / height);
   // product sits right of centre and slightly high, leaving room for the card copy
-  frame(camera, group, dir, width / height, 1.55, -0.12);
-  camera.setViewOffset(width, height, -width * 0.08, height * 0.06, width, height);
+  frame(camera, group, dir, width / height, margin, -0.12);
+  camera.setViewOffset(width, height, width * shiftX, height * shiftY, width, height);
   renderer.render(scene, camera);
   camera.clearViewOffset();
   return renderer.domElement.toDataURL('image/png');
