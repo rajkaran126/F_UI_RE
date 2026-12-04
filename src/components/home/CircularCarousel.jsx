@@ -138,7 +138,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
 
   /** Rotate the shortest way so card `index` comes to the front. */
   const goTo = useCallback(
-    (index, { duration = 1.15 } = {}) => {
+    (index, { duration = 1.5 } = {}) => {
       const s = state.current;
       const diff = mod(index * STEP - s.rot + 180, 360) - 180;
       tweenRef.current?.kill();

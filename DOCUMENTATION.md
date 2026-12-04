@@ -281,3 +281,5 @@ PC Builder compatibility and totals, cart coupons, demo sign-in flow.
 - Hero: the base circle (orbit) is filled with a radial glow in the front product's colour.
 - Hero: the outlined wordmark is smaller.
 - Cursor: dot and ring are purple on every background (no more black on white sections).
+- Hero: the lower part of the outlined "nexora" wordmark fades out more, and the department names in the timer row are brighter, so the names read above the wordmark.
+- Hero: slower, calmer movement — the ring turns in 1.5 s (was 1.15 s) and the headline text animates in 1.05 s (was 0.8 s).

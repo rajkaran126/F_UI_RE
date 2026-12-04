@@ -19,7 +19,7 @@ export default function DepartmentSelector({ index, onSelect, progressRef }) {
                 type="button"
                 onClick={() => onSelect(i)}
                 aria-pressed={active}
-                className={`flex w-full flex-col items-start gap-2.5 text-left transition-colors duration-500 ${active ? 'text-white' : 'text-white/45 hover:text-white/80'}`}
+                className={`flex w-full flex-col items-start gap-2.5 text-left transition-colors duration-500 ${active ? 'text-white' : 'text-white/65 hover:text-white'}`}
               >
                 {/* timer line in the department's own colour */}
                 {/* every line uses only the colour of the department on screen */}
@@ -30,7 +30,7 @@ export default function DepartmentSelector({ index, onSelect, progressRef }) {
                   />
                 </span>
                 <span className="flex flex-col whitespace-nowrap">
-                  <span className="tabular text-[11px] font-semibold" style={{ color: active ? DEPARTMENTS[index].accent : 'rgba(255,255,255,0.4)' }}>
+                  <span className="tabular text-[11px] font-semibold" style={{ color: active ? DEPARTMENTS[index].accent : 'rgba(255,255,255,0.55)' }}>
                     {pad2(i + 1)}
                   </span>
                   <span className="mt-0.5 text-[13px]">{d.name}</span>
