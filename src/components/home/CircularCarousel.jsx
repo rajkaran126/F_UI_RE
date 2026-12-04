@@ -6,33 +6,31 @@ import { mod } from '../../utils/format';
 import { useUiStore } from '../../store/useUiStore';
 
 const N = DEPARTMENTS.length;
-const STEP = 360 / N; // degrees between products on the orbit
-const DEG_PER_PX = 0.42; // drag sensitivity (higher = less mouse travel per product)
+const STEP = 360 / N; // degrees between cards on the ring
+const DEG_PER_PX = 0.28; // drag sensitivity (higher = less mouse travel per card)
 export const AUTO_DURATION = 4000; // ms each department stays at the front
-const PARALLAX = 7; // max degrees the ring leans toward the pointer
-const TILE_RATIO = 0.76; // tile width / height — portrait tiles
+const CAMERA_TILT = -17; // degrees: negative looks down onto the ring from above
+const RADIUS_FACTOR = 2.45; // ring radius as a multiple of card width (more = wider ring)
+const PARALLAX = 5; // max degrees the ring leans toward the pointer
 
-/** One product tile: gradient border in the department colour, plus a mirror reflection below. */
-function Tile({ dept, priority }) {
-  const face = (
-    <div className="hero-tile" style={{ '--c': dept.accent }}>
-      <ProductImage
-        src={dept.heroImage}
-        photo={dept.heroPhoto}
-        alt={dept.alt}
-        priority={priority}
-        className="block h-full w-full"
-        imgClassName="h-full w-full object-contain drop-shadow-[0_18px_26px_rgba(0,0,0,0.55)]"
-      />
-    </div>
-  );
+/** A 2:3 card with a thin department-colour border and a mirror reflection underneath. */
+function Card({ dept, priority }) {
   return (
     <>
-      {face}
-      <div className="hero-reflection" aria-hidden>
-        <div className="hero-reflection-inner">
-          <div className="hero-tile" style={{ '--c': dept.accent }}>
-            <ProductImage src={dept.heroImage} photo={dept.heroPhoto} alt="" className="block h-full w-full" imgClassName="h-full w-full object-contain" />
+      <div className="ring3d-face" style={{ '--c': dept.accent }}>
+        <ProductImage
+          src={dept.heroImage}
+          photo={dept.heroPhoto}
+          alt={dept.alt}
+          priority={priority}
+          className="block h-full w-full"
+          imgClassName="h-full w-full object-contain p-[12%]"
+        />
+      </div>
+      <div className="ring3d-reflection" aria-hidden>
+        <div className="ring3d-reflection-inner">
+          <div className="ring3d-face" style={{ '--c': dept.accent }}>
+            <ProductImage src={dept.heroImage} photo={dept.heroPhoto} alt="" className="block h-full w-full" imgClassName="h-full w-full object-contain p-[12%]" />
           </div>
         </div>
       </div>
@@ -41,57 +39,50 @@ function Tile({ dept, priority }) {
 }
 
 /**
- * Six product tiles on a tilted circular orbit. Rotation lives in a single number
- * (`state.rot`, degrees) that GSAP tweens, Draggable throws and the render loop
- * projects onto the ellipse — so every input path stays in sync.
- * Auto-advance: every AUTO_DURATION ms the next department comes forward; the
- * progress element passed as `progressRef` fills in step with that timer.
+ * True CSS-3D ring: six 2:3 cards stand on a circle (rotateY + translateZ), seen
+ * from slightly above. Cards keep their back faces visible, so a card swinging
+ * round the back shows its image reversed. Rotation is one number (`state.rot`,
+ * degrees) shared by the auto timer, GSAP tweens and Draggable throws.
  */
 const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, progressRef }, ref) {
   const stageRef = useRef(null);
-  const tiltRef = useRef(null);
+  const sceneRef = useRef(null);
+  const ringRef = useRef(null);
   const proxyRef = useRef(null);
-  const itemRefs = useRef([]);
-  const orbitRef = useRef(null);
-  const state = useRef({ rot: 0, rx: 300, ry: 90, size: 320, cy: 0 });
+  const cardRefs = useRef([]);
+  const state = useRef({ rot: 0, r: 420, w: 220 });
   const timer = useRef({ elapsed: 0, last: 0 });
   const flags = useRef({ dragging: false, visible: true });
   const parallax = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
   const tweenRef = useRef(null);
   const setHeroIndex = useUiStore((s) => s.setHeroIndex);
 
-  const activeFromRot = (rot) => mod(Math.round(-rot / STEP), N);
+  const activeFromRot = (rot) => mod(Math.round(rot / STEP), N);
 
   const render = useCallback(() => {
-    const { rot, rx, ry, size, cy } = state.current;
-    const tw = size * TILE_RATIO;
+    const { rot, r } = state.current;
+    if (ringRef.current) ringRef.current.style.transform = `translateZ(${-r}px) rotateY(${-rot}deg)`;
+    const active = activeFromRot(rot);
     for (let i = 0; i < N; i++) {
-      const el = itemRefs.current[i];
+      const el = cardRefs.current[i];
       if (!el) continue;
-      const theta = ((i * STEP + rot) * Math.PI) / 180;
-      const depth = (Math.cos(theta) + 1) / 2; // 1 = front, 0 = back
-      const x = Math.sin(theta) * rx;
-      const y = cy + Math.cos(theta) * ry;
-      const scale = 0.32 + 0.68 * Math.pow(depth, 2.4);
-      el.style.transform = `translate3d(${x - tw / 2}px, ${y - size / 2}px, 0) scale(${scale})`;
-      el.style.opacity = String(0.25 + 0.75 * Math.pow(depth, 1.4));
-      el.style.zIndex = String(Math.round(depth * 100));
-      el.style.setProperty('--depth', depth.toFixed(3));
-      el.dataset.front = depth > 0.97 ? 'true' : 'false';
+      const a = ((i * STEP - rot) * Math.PI) / 180;
+      const depth = (Math.cos(a) + 1) / 2; // 1 = front, 0 = back
+      el.style.filter = `brightness(${(0.38 + 0.62 * depth).toFixed(3)})`;
+      el.dataset.active = i === active ? 'true' : 'false';
     }
-    setHeroIndex(activeFromRot(rot));
+    setHeroIndex(active);
   }, [setHeroIndex]);
 
   const restartTimer = () => {
     timer.current.elapsed = 0;
   };
 
-  /** Rotate along the shortest path so `index` lands at the front. */
+  /** Rotate the shortest way so card `index` comes to the front. */
   const goTo = useCallback(
-    (index, { duration = 1.1 } = {}) => {
+    (index, { duration = 1.15 } = {}) => {
       const s = state.current;
-      const desired = -index * STEP;
-      const diff = mod(desired - s.rot + 180, 360) - 180;
+      const diff = mod(index * STEP - s.rot + 180, 360) - 180;
       tweenRef.current?.kill();
       if (reducedMotion) {
         s.rot += diff;
@@ -122,30 +113,27 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
     [goTo],
   );
 
-  // geometry follows the stage size
+  // card size and radius follow the stage size
   useEffect(() => {
     const stage = stageRef.current;
     const measure = () => {
-      const w = stage.clientWidth;
-      const h = stage.clientHeight;
+      const sw = stage.clientWidth;
+      const sh = stage.clientHeight;
       const s = state.current;
-      s.size = Math.min(w * 0.5, h * 0.58, 460); // tile height
-      s.rx = Math.min(w * 0.4, 400);
-      s.ry = Math.min(h * 0.16, 110);
-      s.cy = -s.ry * 0.55;
-      if (orbitRef.current) {
-        Object.assign(orbitRef.current.style, {
-          width: `${s.rx * 2}px`,
-          height: `${s.ry * 2}px`,
-          transform: `translate(-50%, calc(-50% + ${s.cy + s.size * 0.5}px))`,
-        });
-      }
-      for (const el of itemRefs.current) {
-        if (el) {
-          el.style.width = `${s.size * TILE_RATIO}px`;
-          el.style.height = `${s.size}px`;
-        }
-      }
+      s.w = Math.round(Math.max(120, Math.min(sw * 0.165, sh * 0.32, 230)));
+      s.r = Math.round(s.w * RADIUS_FACTOR);
+      const h = Math.round(s.w * 1.5); // 2:3
+      const scene = sceneRef.current;
+      Object.assign(scene.style, {
+        width: `${s.w}px`,
+        height: `${h}px`,
+        marginLeft: `${-s.w / 2}px`,
+        marginTop: `${-h / 2}px`,
+        transformOrigin: `50% 50% ${-s.r}px`,
+      });
+      cardRefs.current.forEach((el, i) => {
+        if (el) el.style.transform = `rotateY(${i * STEP}deg) translateZ(${s.r}px)`;
+      });
       render();
     };
     measure();
@@ -165,23 +153,23 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
       inertia: !reducedMotion,
       allowNativeTouchScrolling: true,
       minimumMovement: 4,
-      throwResistance: 2200, // lower = longer, floatier throws
+      throwResistance: 2400,
       maxDuration: 1.4,
       snap: (v) => Math.round(v / snapPx) * snapPx,
       onPressInit() {
         tweenRef.current?.kill();
-        gsap.set(proxy, { x: state.current.rot / DEG_PER_PX });
+        gsap.set(proxy, { x: -state.current.rot / DEG_PER_PX });
       },
       onDragStart() {
         flags.current.dragging = true;
         stage.dataset.dragging = 'true';
       },
       onDrag() {
-        state.current.rot = this.x * DEG_PER_PX;
+        state.current.rot = -this.x * DEG_PER_PX;
         render();
       },
       onThrowUpdate() {
-        state.current.rot = this.x * DEG_PER_PX;
+        state.current.rot = -this.x * DEG_PER_PX;
         render();
       },
       onDragEnd() {
@@ -200,7 +188,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
     return () => drag.kill();
   }, [goTo, render, reducedMotion]);
 
-  // one rAF loop: 4s auto-advance timer + progress line + pointer parallax
+  // one rAF loop: 4s auto-advance + timer lines + pointer parallax
   useEffect(() => {
     const stage = stageRef.current;
     const io = new IntersectionObserver(([entry]) => {
@@ -220,15 +208,12 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
           goTo(activeFromRot(state.current.rot) + 1);
         }
       }
-      if (progressRef?.current) {
-        // consumed by the six segment lines above the department names
-        progressRef.current.style.setProperty('--hero-progress', Math.min(1, timer.current.elapsed / AUTO_DURATION).toFixed(4));
-      }
+      progressRef?.current?.style.setProperty('--hero-progress', Math.min(1, timer.current.elapsed / AUTO_DURATION).toFixed(4));
       const p = parallax.current;
-      p.x += (p.tx - p.x) * 0.08;
-      p.y += (p.ty - p.y) * 0.08;
-      if (tiltRef.current) {
-        tiltRef.current.style.transform = `rotateX(${(-p.y * PARALLAX).toFixed(2)}deg) rotateY(${(p.x * PARALLAX).toFixed(2)}deg) translate3d(${(p.x * 14).toFixed(1)}px, ${(p.y * 10).toFixed(1)}px, 0)`;
+      p.x += (p.tx - p.x) * 0.07;
+      p.y += (p.ty - p.y) * 0.07;
+      if (sceneRef.current) {
+        sceneRef.current.style.transform = `rotateX(${(CAMERA_TILT - p.y * PARALLAX).toFixed(2)}deg) rotateY(${(p.x * PARALLAX).toFixed(2)}deg)`;
       }
       raf = requestAnimationFrame(tick);
     };
@@ -251,7 +236,6 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
     parallax.current.tx = 0;
     parallax.current.ty = 0;
   };
-
   const onKeyDown = (e) => {
     const active = activeFromRot(state.current.rot);
     const map = { ArrowRight: active + 1, ArrowDown: active + 1, ArrowLeft: active - 1, ArrowUp: active - 1, Home: 0, End: N - 1 };
@@ -273,27 +257,15 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
       onKeyDown={onKeyDown}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
-      className="relative h-full w-full touch-pan-y select-none outline-none [perspective:1400px] [&[data-dragging]]:cursor-grabbing"
+      className="ring3d-stage relative h-full w-full touch-pan-y select-none outline-none [&[data-dragging]]:cursor-grabbing"
     >
       <div ref={proxyRef} className="pointer-events-none absolute h-px w-px opacity-0" aria-hidden />
-      <div ref={tiltRef} className="absolute inset-0 [transform-style:preserve-3d] will-change-transform">
-        <div className="hero-glow pointer-events-none absolute left-1/2 top-1/2 h-[80%] w-[80%] -translate-x-1/2 -translate-y-[56%]" aria-hidden />
-        <div ref={orbitRef} className="pointer-events-none absolute left-1/2 top-1/2" aria-hidden>
-          <div className="orbit-flow orbit-flow--glow" />
-          <div className="orbit-flow" />
-        </div>
-        <div className="absolute left-1/2 top-1/2 h-0 w-0">
+      <div className="ring3d-floor pointer-events-none absolute left-1/2 top-[64%] h-[26%] w-[86%] -translate-x-1/2" aria-hidden />
+      <div ref={sceneRef} className="ring3d-scene absolute left-1/2 top-[44%]">
+        <div ref={ringRef} className="ring3d-ring absolute inset-0">
           {DEPARTMENTS.map((d, i) => (
-            <div
-              key={d.id}
-              ref={(el) => (itemRefs.current[i] = el)}
-              data-index={i}
-              className="ring-item absolute left-0 top-0 origin-center"
-              style={{ width: 320, height: 320 }}
-            >
-              <div className="ring-float relative h-full w-full" style={{ animationDelay: `${-i * 0.9}s` }}>
-                <Tile dept={d} priority={i === 0} />
-              </div>
+            <div key={d.id} ref={(el) => (cardRefs.current[i] = el)} data-index={i} className="ring3d-card absolute inset-0">
+              <Card dept={d} priority={i < 2} />
             </div>
           ))}
         </div>

@@ -10,6 +10,7 @@ import '@fontsource/inter-tight/700.css';
 import '@fontsource/inter-tight/800.css';
 import '@fontsource/inter-tight/900.css';
 import '@fontsource/playfair-display/400-italic.css';
+import '@fontsource/carlito/700.css'; // Calibri-compatible bold, newsletter headline only
 import { RESPECT_REDUCED_MOTION } from './constants/motion';
 import './styles/index.css';
 import App from './App.jsx';

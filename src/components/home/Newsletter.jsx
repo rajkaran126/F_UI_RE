@@ -28,9 +28,11 @@ export default function Newsletter() {
     <div className="grid gap-12 pb-16 md:pb-24 lg:grid-cols-2 lg:gap-20">
       <div>
         <SectionLabel tone="light">{NEWSLETTER.label}</SectionLabel>
-        <h2 className="mt-6 text-[clamp(40px,4.8vw,80px)] font-bold leading-[0.98] tracking-[-0.045em]">
-          <span className="block text-white">{NEWSLETTER.heading}</span>
-          <span className="block text-white/35">{NEWSLETTER.headingMuted}</span>
+        <h2 className="mt-6 leading-[1.02]">
+          <span className="block font-['Calibri','Carlito',sans-serif] text-[clamp(44px,5.2vw,86px)] font-bold tracking-[-0.03em] text-white">
+            {NEWSLETTER.heading}
+          </span>
+          <span className="serif-italic mt-1 block text-[clamp(30px,3.4vw,56px)] text-white/40">{NEWSLETTER.headingMuted}</span>
         </h2>
       </div>
       <form onSubmit={onSubmit} noValidate className="self-end">
@@ -52,13 +54,13 @@ export default function Newsletter() {
             }}
             aria-invalid={Boolean(error)}
             aria-describedby={`${id}-note ${id}-status`}
-            className="min-w-0 flex-1 bg-transparent py-2 text-[clamp(20px,2vw,28px)] text-white outline-none placeholder:text-white/30"
+            className="min-w-0 flex-1 bg-transparent py-2 text-[clamp(17px,1.5vw,21px)] text-white outline-none placeholder:text-white/30"
           />
           <button
             type="submit"
             disabled={mutation.isPending}
             aria-label="Subscribe"
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-pitch transition-transform duration-500 ease-out-expo hover:translate-x-1 disabled:opacity-60"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-pitch transition-transform duration-500 ease-out-expo hover:translate-x-1 disabled:opacity-60"
           >
             {mutation.isPending ? <Loader2 size={20} className="animate-spin" /> : success ? <Check size={20} /> : <ArrowRight size={20} />}
           </button>

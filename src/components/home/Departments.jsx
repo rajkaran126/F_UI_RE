@@ -8,9 +8,15 @@ export default function Departments() {
   return (
     <section aria-labelledby="departments-heading" className="container-x pb-24 md:pb-32">
       <SectionLabel>{DEPARTMENTS_SECTION.label}</SectionLabel>
-      <h2 id="departments-heading" className="mt-5 text-[clamp(40px,5.6vw,96px)] font-bold leading-[0.98] tracking-[-0.045em]">
-        {DEPARTMENTS_SECTION.heading} <span className="text-muted">{DEPARTMENTS_SECTION.headingMuted}</span>
-      </h2>
+      <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+        <h2 id="departments-heading" className="text-[clamp(36px,4.4vw,76px)] font-bold leading-[0.98] tracking-[-0.045em]">
+          {DEPARTMENTS_SECTION.heading}{' '}
+          <span className="text-muted">
+            <span className="serif-italic">Nothing</span> filler.
+          </span>
+        </h2>
+        <p className="max-w-[340px] text-[15px] leading-relaxed text-pitch/45 lg:pb-2 lg:text-right">{DEPARTMENTS_SECTION.helper}</p>
+      </div>
 
       <div className="mt-12 grid gap-4 md:mt-16 lg:gap-5">
         <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr] lg:gap-5">

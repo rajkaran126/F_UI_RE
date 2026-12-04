@@ -1,53 +1,81 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Heart } from 'lucide-react';
+import { Check, Heart, Plus } from 'lucide-react';
 import TiltCard from './TiltCard';
 import ProductImage from './ProductImage';
 import { useShopStore } from '../../store/useShopStore';
 import { formatINR } from '../../utils/format';
 import { ROUTES } from '../../constants/routes';
 
-export default function ProductCard({ product }) {
+/** Store card: grey image panel (badge + wishlist), white details panel, add-to-cart button. */
+export default function ProductCard({ product, badge }) {
   const liked = useShopStore((s) => s.wishlist.includes(product.id));
   const toggle = useShopStore((s) => s.toggleWishlist);
-  const off = product.originalPrice > product.price ? Math.round((1 - product.price / product.originalPrice) * 100) : 0;
+  const addToCart = useShopStore((s) => s.addToCart);
+  const [added, setAdded] = useState(false);
+  const href = `${ROUTES.shop}/${product.category}/${product.slug}`;
+  const hasOriginal = product.originalPrice > product.price;
+
+  const onAdd = () => {
+    addToCart(product.id);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1400);
+  };
+
   return (
-    <article className="relative">
-      <TiltCard
-        as={Link}
-        to={`${ROUTES.shop}/${product.category}/${product.slug}`}
-        data-cursor-label="View"
-        className="group block"
-        aria-label={`${product.name}, ${formatINR(product.price)}`}
-      >
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] border border-line bg-offwhite transition-colors duration-500 group-hover:border-[#C084FC]">
+    <TiltCard
+      as="article"
+      max={10}
+      className="group overflow-hidden rounded-[24px] border border-line bg-white shadow-[0_18px_40px_-28px_rgba(0,0,0,0.35)]"
+    >
+      <Link to={href} data-cursor-label="View" className="block" aria-label={`${product.name}, ${formatINR(product.price)}`}>
+        <div className="relative aspect-[5/4] overflow-hidden bg-[#f1f1f3]">
           <ProductImage
             src={product.image}
             photo={product.photo}
             alt=""
-            className="absolute inset-0 block p-8"
-            imgClassName="zoom-img h-full w-full object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.18)]"
+            className="absolute inset-0 block"
+            imgClassName="zoom-img h-full w-full object-contain p-[12%] drop-shadow-[0_18px_22px_rgba(0,0,0,0.16)]"
           />
-          {off > 0 && <span className="absolute left-4 top-4 rounded-full bg-pitch px-3 py-1 text-xs font-bold text-white">−{off}%</span>}
-          <span className="corner-icon absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-pitch text-white" aria-hidden>
-            <ArrowUpRight size={18} />
-          </span>
+          {badge && (
+            <span className="absolute left-4 top-4 rounded-lg bg-white/85 px-2.5 py-1 text-[12px] font-semibold text-pitch backdrop-blur-sm">
+              {badge}
+            </span>
+          )}
         </div>
-        <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-muted">{product.brand}</p>
-        <h3 className="mt-1 text-lg font-bold leading-snug">{product.name}</h3>
-        <p className="mt-1 tabular">
-          <span className="font-bold">{formatINR(product.price)}</span>
-          {off > 0 && <span className="ml-2 text-muted line-through">{formatINR(product.originalPrice)}</span>}
-        </p>
-      </TiltCard>
+        <div className="px-5 pb-[76px] pt-4">
+          <p className="text-[13px] text-muted">{product.brand}</p>
+          <h3 className="mt-1 text-[18px] font-bold leading-snug tracking-[-0.015em]">{product.name}</h3>
+        </div>
+      </Link>
+
+      <p className="tabular pointer-events-none absolute bottom-6 left-5 flex items-baseline gap-2">
+        <span className="text-[20px] font-bold tracking-[-0.02em]">{formatINR(product.price)}</span>
+        {hasOriginal && <span className="text-[14px] text-muted line-through">{formatINR(product.originalPrice)}</span>}
+      </p>
+
+      {/* "+" circle that widens into "+ Add" on hover */}
+      <button
+        type="button"
+        onClick={onAdd}
+        aria-label={`Add ${product.name} to cart`}
+        className="group/add absolute bottom-4 right-4 z-[5] flex h-11 w-11 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-pitch text-white transition-[width] duration-500 ease-out-expo hover:w-[92px] focus-visible:w-[92px]"
+      >
+        {added ? <Check size={18} aria-hidden /> : <Plus size={18} aria-hidden />}
+        <span className="max-w-0 overflow-hidden whitespace-nowrap text-[14px] font-semibold transition-[max-width] duration-500 ease-out-expo group-hover/add:max-w-[48px] group-focus-visible/add:max-w-[48px]">
+          {added ? 'Added' : 'Add'}
+        </span>
+      </button>
+
       <button
         type="button"
         onClick={() => toggle(product.id)}
         aria-pressed={liked}
         aria-label={liked ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-        className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/90 transition-colors hover:text-purple"
+        className="absolute right-4 top-4 z-[5] grid h-9 w-9 place-items-center rounded-full text-pitch transition-colors hover:text-purple"
       >
-        <Heart size={18} fill={liked ? 'currentColor' : 'none'} className={liked ? 'text-purple' : ''} />
+        <Heart size={22} strokeWidth={1.6} fill={liked ? 'currentColor' : 'none'} className={liked ? 'text-purple' : ''} />
       </button>
-    </article>
+    </TiltCard>
   );
 }

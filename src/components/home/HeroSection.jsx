@@ -10,6 +10,15 @@ import { useReducedMotion } from '../../hooks/useMediaQuery';
 
 const ANNOUNCEMENT_H = 36;
 
+function MouseGlyph() {
+  return (
+    <svg width="16" height="24" viewBox="0 0 18 26" fill="none" aria-hidden>
+      <rect x="1" y="1" width="16" height="24" rx="8" stroke="currentColor" strokeWidth="1.4" />
+      <rect className="mouse-wheel" x="8" y="5.5" width="2" height="5" rx="1" fill="currentColor" />
+    </svg>
+  );
+}
+
 export default function HeroSection() {
   const index = useUiStore((s) => s.heroIndex);
   const setOverHero = useUiStore((s) => s.setOverHero);
@@ -81,28 +90,30 @@ export default function HeroSection() {
       style={{ '--accent': accent }}
     >
       <HeroParticles reducedMotion={reducedMotion} />
-      <div className="container-x grid min-h-[calc(100svh-102px)] grid-rows-[1fr_auto] lg:min-h-[max(660px,calc(100svh-102px))]">
-        <div className="grid items-center gap-2 pt-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-4 lg:pt-6">
-          <div ref={contentRef} className="relative z-10 min-h-[300px] sm:min-h-[340px] lg:min-h-[440px] lg:pb-10">
+      <div className="container-x grid min-h-[calc(100svh-102px)] grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto] lg:min-h-[max(680px,calc(100svh-102px))]">
+        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-2 pt-10 lg:min-h-[560px] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:pt-4">
+          <div ref={contentRef} className="relative z-10 min-h-[300px] sm:min-h-[340px] lg:min-h-[420px] lg:pb-6">
             <HeroContent index={index} />
           </div>
-          <div ref={ringWrapRef} className="relative h-[min(92vw,440px)] will-change-transform lg:h-[min(64vh,640px)]">
+          {/* the ring dominates the hero; on desktop it extends under the copy and fades out there */}
+          <div
+            ref={ringWrapRef}
+            className="ring3d-mask relative h-[min(110vw,480px)] will-change-transform lg:absolute lg:inset-y-[-6%] lg:-right-[6%] lg:left-[16%] lg:h-auto"
+          >
             <CircularCarousel ref={carouselRef} reducedMotion={reducedMotion} progressRef={progressRef} />
           </div>
         </div>
 
-        <div ref={footRef} className="relative z-10 grid items-center gap-4 pb-7 pt-4 lg:grid-cols-[1fr_auto_1fr] lg:pb-9">
-          <span className="hidden lg:block" aria-hidden />
-          <div className="min-w-0">
-            {/* six 4-second timer lines, one above each department */}
-            <DepartmentSelector index={index} progressRef={progressRef} onSelect={(i) => carouselRef.current?.goTo(i)} />
-          </div>
-          <a
-            href="#marquee"
-            className="hidden items-center justify-end gap-3 text-[13px] text-white/55 transition-colors hover:text-white lg:flex"
-          >
-            Scroll to explore
+        <div ref={footRef} className="relative z-10 flex flex-col gap-5 pb-7 pt-4 lg:flex-row lg:items-end lg:gap-10 lg:pb-9">
+          {/* six 4-second timer lines, one per department column */}
+          <DepartmentSelector index={index} progressRef={progressRef} onSelect={(i) => carouselRef.current?.goTo(i)} />
+          <p className="hidden shrink-0 items-center gap-3 text-[13px] text-white/55 lg:ml-auto lg:flex">
+            <MouseGlyph />
+            Drag the ring
+          </p>
+          <a href="#marquee" className="hidden shrink-0 items-center gap-3 text-[13px] text-white/55 transition-colors hover:text-white lg:flex">
             <span className="scroll-cue-track" aria-hidden />
+            Scroll
           </a>
         </div>
       </div>
