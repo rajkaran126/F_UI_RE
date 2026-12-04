@@ -1,7 +1,8 @@
 /**
  * Central department configuration.
  * Order here drives the hero carousel, the selector, the bento grid and the footer.
- * Swap `heroImage` / `departmentImage` paths to insert the original reference assets.
+ * `heroPhoto` / `departmentPhoto` are real photos (Wikimedia Commons, see public/assets/photos/CREDITS.md);
+ * `heroImage` / `departmentImage` are the studio renders used as fallbacks.
  */
 export const DEPARTMENTS = [
   {
@@ -17,6 +18,8 @@ export const DEPARTMENTS = [
     icon: 'Smartphone',
     heroImage: '/assets/products/smartphone',
     departmentImage: '/assets/departments/smartphones',
+    heroPhoto: '/assets/photos/hero/smartphone',
+    departmentPhoto: '/assets/photos/departments/smartphones',
     alt: 'Flagship smartphone with a triple-lens camera module',
   },
   {
@@ -32,6 +35,8 @@ export const DEPARTMENTS = [
     icon: 'Laptop',
     heroImage: '/assets/products/laptop',
     departmentImage: '/assets/departments/laptops',
+    heroPhoto: '/assets/photos/hero/laptop',
+    departmentPhoto: '/assets/photos/departments/laptops',
     alt: 'Open aluminium laptop',
   },
   {
@@ -47,6 +52,8 @@ export const DEPARTMENTS = [
     icon: 'Headphones',
     heroImage: '/assets/products/headphones',
     departmentImage: '/assets/departments/headphones',
+    heroPhoto: '/assets/photos/hero/headphones',
+    departmentPhoto: '/assets/photos/departments/headphones',
     alt: 'Over-ear noise-cancelling headphones',
   },
   {
@@ -62,6 +69,8 @@ export const DEPARTMENTS = [
     icon: 'Watch',
     heroImage: '/assets/products/smartwatch',
     departmentImage: '/assets/departments/smartwatches',
+    heroPhoto: '/assets/photos/hero/smartwatch',
+    departmentPhoto: '/assets/photos/departments/smartwatches',
     alt: 'Smartwatch with a sport band',
   },
   {
@@ -77,6 +86,8 @@ export const DEPARTMENTS = [
     icon: 'Tablet',
     heroImage: '/assets/products/tablet',
     departmentImage: '/assets/departments/tablets',
+    heroPhoto: '/assets/photos/hero/tablet',
+    departmentPhoto: '/assets/photos/departments/tablets',
     alt: 'Tablet with a stylus',
   },
   {
@@ -92,6 +103,8 @@ export const DEPARTMENTS = [
     icon: 'Cable',
     heroImage: '/assets/products/accessories',
     departmentImage: '/assets/departments/accessories',
+    heroPhoto: '/assets/photos/hero/accessories',
+    departmentPhoto: '/assets/photos/departments/accessories',
     alt: 'Fast charger with a braided USB-C cable',
   },
 ];

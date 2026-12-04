@@ -10,6 +10,7 @@ const STEP = 360 / N; // degrees between products on the orbit
 const DEG_PER_PX = 0.42; // drag sensitivity (higher = less mouse travel per product)
 export const AUTO_DURATION = 4000; // ms each department stays at the front
 const PARALLAX = 7; // max degrees the ring leans toward the pointer
+const TILE_RATIO = 0.76; // tile width / height — portrait tiles
 
 /** One product tile: gradient border in the department colour, plus a mirror reflection below. */
 function Tile({ dept, priority }) {
@@ -17,6 +18,7 @@ function Tile({ dept, priority }) {
     <div className="hero-tile" style={{ '--c': dept.accent }}>
       <ProductImage
         src={dept.heroImage}
+        photo={dept.heroPhoto}
         alt={dept.alt}
         priority={priority}
         className="block h-full w-full"
@@ -30,7 +32,7 @@ function Tile({ dept, priority }) {
       <div className="hero-reflection" aria-hidden>
         <div className="hero-reflection-inner">
           <div className="hero-tile" style={{ '--c': dept.accent }}>
-            <ProductImage src={dept.heroImage} alt="" className="block h-full w-full" imgClassName="h-full w-full object-contain" />
+            <ProductImage src={dept.heroImage} photo={dept.heroPhoto} alt="" className="block h-full w-full" imgClassName="h-full w-full object-contain" />
           </div>
         </div>
       </div>
@@ -62,6 +64,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
 
   const render = useCallback(() => {
     const { rot, rx, ry, size, cy } = state.current;
+    const tw = size * TILE_RATIO;
     for (let i = 0; i < N; i++) {
       const el = itemRefs.current[i];
       if (!el) continue;
@@ -70,7 +73,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
       const x = Math.sin(theta) * rx;
       const y = cy + Math.cos(theta) * ry;
       const scale = 0.32 + 0.68 * Math.pow(depth, 2.4);
-      el.style.transform = `translate3d(${x - size / 2}px, ${y - size / 2}px, 0) scale(${scale})`;
+      el.style.transform = `translate3d(${x - tw / 2}px, ${y - size / 2}px, 0) scale(${scale})`;
       el.style.opacity = String(0.25 + 0.75 * Math.pow(depth, 1.4));
       el.style.zIndex = String(Math.round(depth * 100));
       el.style.setProperty('--depth', depth.toFixed(3));
@@ -126,7 +129,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
       const w = stage.clientWidth;
       const h = stage.clientHeight;
       const s = state.current;
-      s.size = Math.min(w * 0.46, h * 0.5, 420);
+      s.size = Math.min(w * 0.5, h * 0.58, 460); // tile height
       s.rx = Math.min(w * 0.4, 400);
       s.ry = Math.min(h * 0.16, 110);
       s.cy = -s.ry * 0.55;
@@ -139,7 +142,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
       }
       for (const el of itemRefs.current) {
         if (el) {
-          el.style.width = `${s.size}px`;
+          el.style.width = `${s.size * TILE_RATIO}px`;
           el.style.height = `${s.size}px`;
         }
       }
@@ -218,7 +221,8 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
         }
       }
       if (progressRef?.current) {
-        progressRef.current.style.transform = `scaleX(${Math.min(1, timer.current.elapsed / AUTO_DURATION)})`;
+        // consumed by the six segment lines above the department names
+        progressRef.current.style.setProperty('--hero-progress', Math.min(1, timer.current.elapsed / AUTO_DURATION).toFixed(4));
       }
       const p = parallax.current;
       p.x += (p.tx - p.x) * 0.08;
