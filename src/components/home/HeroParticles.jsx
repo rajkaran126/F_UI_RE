@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * A few tiny, soft "snowballs" drifting very slowly near the edges of the hero:
- * peripheral presence only, never in the middle of the composition.
+ * Small, soft, low-opacity white balls drifting down like snow across the hero.
+ * Random sizes, speeds and sway; each fades in and out so none pops on or off.
  */
-const COUNT = 16;
+const COUNT = 46;
 
 export default function HeroParticles({ reducedMotion }) {
   const ref = useRef(null);
@@ -20,27 +20,18 @@ export default function HeroParticles({ reducedMotion }) {
     let running = true;
     const balls = [];
 
-    // pick a point in the outer frame (left/right 18% bands, or top/bottom 15%)
-    const edgePoint = () => {
-      const band = Math.random();
-      if (band < 0.35) return [Math.random() * w * 0.18, Math.random() * h];
-      if (band < 0.7) return [w - Math.random() * w * 0.18, Math.random() * h];
-      if (band < 0.85) return [Math.random() * w, Math.random() * h * 0.15];
-      return [Math.random() * w, h - Math.random() * h * 0.15];
-    };
-    const spawn = () => {
-      const [x, y] = edgePoint();
-      return {
-        x,
-        y,
-        r: 0.8 + Math.random() * 1.6,
-        vx: (Math.random() - 0.5) * 0.06,
-        vy: 0.03 + Math.random() * 0.08,
-        a: 0.12 + Math.random() * 0.22,
-        life: 0,
-        span: 900 + Math.random() * 900, // frames before quietly fading out
-      };
-    };
+    const spawn = (anywhere) => ({
+      x: Math.random() * w,
+      y: anywhere ? Math.random() * h : -8,
+      r: 0.8 + Math.random() * 2.2, // 0.8–3 px
+      vx: (Math.random() - 0.5) * 0.08,
+      vy: 0.12 + Math.random() * 0.3, // slow fall
+      sway: 0.15 + Math.random() * 0.35,
+      phase: Math.random() * Math.PI * 2,
+      a: 0.08 + Math.random() * 0.22, // low opacity
+      life: 0,
+      span: 1200 + Math.random() * 1400,
+    });
 
     const resize = () => {
       w = canvas.clientWidth;
@@ -49,26 +40,25 @@ export default function HeroParticles({ reducedMotion }) {
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       while (balls.length < COUNT) {
-        const b = spawn();
+        const b = spawn(true);
         b.life = Math.random() * b.span;
         balls.push(b);
       }
     };
 
-    const tick = () => {
+    const tick = (t) => {
       ctx.clearRect(0, 0, w, h);
       for (let i = 0; i < balls.length; i++) {
         const b = balls[i];
-        b.x += b.vx;
+        b.x += b.vx + Math.sin(t / 1600 + b.phase) * b.sway * 0.25;
         b.y += b.vy;
         b.life += 1;
-        if (b.life > b.span || b.y > h + 6) {
-          balls[i] = spawn();
+        if (b.life > b.span || b.y > h + 6 || b.x < -8 || b.x > w + 8) {
+          balls[i] = spawn(false);
           continue;
         }
         // fade in and out over its life so none pops on or off
-        const t = b.life / b.span;
-        const alpha = b.a * Math.sin(Math.PI * t);
+        const alpha = b.a * Math.min(1, Math.sin(Math.PI * (b.life / b.span)) * 1.6);
         const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r * 2.2);
         g.addColorStop(0, `rgba(255,255,255,${alpha})`);
         g.addColorStop(1, 'rgba(255,255,255,0)');
