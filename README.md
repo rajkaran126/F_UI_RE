@@ -15,7 +15,7 @@ Optional: `npm run assets:render` regenerates the product and department images 
 
 ## Stack
 
-React 19 · Vite · Tailwind CSS v4 + custom CSS · React Router · GSAP (ScrollTrigger, Draggable, Inertia) · Framer Motion · Zustand · TanStack Query · Lucide · Carlito / Playfair Display (self-hosted via Fontsource).
+React 19 · Vite · Tailwind CSS v4 + custom CSS · React Router · GSAP (ScrollTrigger, Draggable, Inertia) · Framer Motion · Zustand · TanStack Query · Lucide · Inter Tight + Playfair Display italic (self-hosted via Fontsource).
 
 ## Where things live
 
@@ -36,5 +36,7 @@ Section order is set in `src/pages/Home.jsx`.
 - **Countdown.** The expiry is created on the first visit (37d 5h 25m 9s) and saved in `localStorage`, so refreshing does not reset it.
 - **Newsletter.** Validates the email, rejects duplicates and stores the list in `localStorage`.
 - **Coupon.** `validateCoupon()` in `src/services/promotions.js` checks the code, expiry, first-order rule and ₹5,000 minimum. It only previews eligibility; final validation belongs on a server.
-- **Images.** These are studio renders made by `scripts/render-assets.mjs`, not photographs. Swap them for real photography by replacing the files under `public/assets/` (same names, `.webp` + `.png`/`.jpg`).
+- **Images.** Real product photos live in `public/assets/photos/` (from Wikimedia Commons under free licences; authors and licences in `public/assets/photos/CREDITS.md`, which must ship with the site). Where no matching free photo exists (Sony WF-1000XM5, WH-1000XM6, Bose QC45) the studio renders from `scripts/render-assets.mjs` are used, and every slot falls back to a render if a photo is missing. To change a photo, edit `scripts/photos.json` and run `node scripts/import-photos.mjs <download-dir>`.
+- **Motion.** Animations run even when the OS asks for reduced motion; set `RESPECT_REDUCED_MOTION` in `src/constants/motion.js` to `true` to honour that setting.
+- **Component demo.** `/ring-carousel` shows the standalone `RingCarousel` (CSS-3D card ring).
 - **Placeholders.** The four About blocks and the social media URLs were not supplied, so they are placeholders marked in `content.js`.
