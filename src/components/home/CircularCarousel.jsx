@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { gsap, Draggable } from '../../animations/gsap';
 import { DEPARTMENTS } from '../../data/departments';
 import ProductImage from '../common/ProductImage';
@@ -12,6 +12,54 @@ export const AUTO_DURATION = 4000; // ms each department stays at the front
 const CAMERA_TILT = -17; // degrees: negative looks down onto the ring from above
 const RADIUS_FACTOR = 1.85; // ring radius as a multiple of card width (more = wider ring)
 const PARALLAX = 5; // max degrees the ring leans toward the pointer
+
+/**
+ * Coloured orbit lying flat at the base of the cards. Colours flow slowly round
+ * the circle; opacity fades from the front-left (strong) to the back-right (faint).
+ */
+function OrbitLine({ r, h }) {
+  if (!r) return null;
+  const size = r * 2 + 40;
+  const c = size / 2;
+  return (
+    <svg
+      className="pointer-events-none absolute left-1/2 top-1/2 overflow-visible"
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      style={{ marginLeft: -c, marginTop: -c, transform: `translate3d(0, ${h / 2 + 2}px, ${-r}px) rotateX(90deg)` }}
+      aria-hidden
+    >
+      <defs>
+        <linearGradient id="orbit-colors" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#9333EA" />
+          <stop offset="20%" stopColor="#3B82F6" />
+          <stop offset="40%" stopColor="#38BDF8" />
+          <stop offset="60%" stopColor="#22C55E" />
+          <stop offset="80%" stopColor="#F97316" />
+          <stop offset="100%" stopColor="#EC4899" />
+          <animateTransform attributeName="gradientTransform" type="rotate" from="0 0.5 0.5" to="360 0.5 0.5" dur="12s" repeatCount="indefinite" />
+        </linearGradient>
+        {/* after rotateX(90deg), SVG bottom = towards the viewer, so bottom-left = front-left */}
+        <linearGradient id="orbit-fade" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stopColor="#fff" stopOpacity="1" />
+          <stop offset="50%" stopColor="#fff" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0.1" />
+        </linearGradient>
+        <mask id="orbit-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={size} height={size}>
+          <rect width={size} height={size} fill="url(#orbit-fade)" />
+        </mask>
+        <filter id="orbit-blur" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
+      </defs>
+      <g mask="url(#orbit-mask)">
+        <circle cx={c} cy={c} r={r} fill="none" stroke="url(#orbit-colors)" strokeWidth="10" opacity="0.6" filter="url(#orbit-blur)" />
+        <circle cx={c} cy={c} r={r} fill="none" stroke="url(#orbit-colors)" strokeWidth="3.5" />
+      </g>
+    </svg>
+  );
+}
 
 /** A 2:3 card with a thin department-colour border and a mirror reflection underneath. */
 function Card({ dept, priority }) {
@@ -56,6 +104,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
   const parallax = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
   const tweenRef = useRef(null);
   const setHeroIndex = useUiStore((s) => s.setHeroIndex);
+  const [geo, setGeo] = useState({ r: 0, h: 0 });
 
   const activeFromRot = (rot) => mod(Math.round(rot / STEP), N);
 
@@ -134,6 +183,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
       cardRefs.current.forEach((el, i) => {
         if (el) el.style.transform = `rotateY(${i * STEP}deg) translateZ(${s.r}px)`;
       });
+      setGeo((g) => (g.r === s.r && g.h === h ? g : { r: s.r, h }));
       render();
     };
     measure();
@@ -262,6 +312,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
       <div ref={proxyRef} className="pointer-events-none absolute h-px w-px opacity-0" aria-hidden />
       <div className="ring3d-floor pointer-events-none absolute left-1/2 top-[64%] h-[26%] w-[86%] -translate-x-1/2" aria-hidden />
       <div ref={sceneRef} className="ring3d-scene absolute left-1/2 top-[50%]">
+        <OrbitLine r={geo.r} h={geo.h} />
         <div ref={ringRef} className="ring3d-ring absolute inset-0">
           {DEPARTMENTS.map((d, i) => (
             <div key={d.id} ref={(el) => (cardRefs.current[i] = el)} data-index={i} className="ring3d-card absolute inset-0">
