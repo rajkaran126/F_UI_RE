@@ -389,14 +389,14 @@ html.has-custom-cursor [contenteditable='true'] {
   pointer-events: none;
   z-index: 9999;
   border-radius: 999px;
-  mix-blend-mode: difference;
-  will-change: transform;
+  will-change: transform; /* purple on every background (no blend mode, so it never turns black) */
 }
 .cursor-dot {
   width: 6px;
   height: 6px;
   margin: -3px 0 0 -3px;
-  background: #fff;
+  background: #9333ea;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
 .cursor-ring {
   width: 36px;
@@ -407,7 +407,7 @@ html.has-custom-cursor [contenteditable='true'] {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  border: 1px solid #fff;
+  border: 1.5px solid #a855f7;
   transition: transform 0.35s var(--ease-out-expo), background-color 0.35s, border-color 0.35s;
 }
 .cursor-label {
@@ -425,7 +425,7 @@ html.has-custom-cursor [contenteditable='true'] {
 }
 .cursor-ring[data-state='hover'] .cursor-ring-inner {
   transform: scale(1.5);
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(147, 51, 234, 0.12);
 }
 .cursor-ring[data-state='drag'] .cursor-ring-inner {
   transform: scale(2.1);

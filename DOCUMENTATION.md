@@ -44,7 +44,7 @@ and how to change its content.
 - **Shop mega-menu** and a **filterable catalogue** of 24 products (search, sort, category, brand, price, rating).
 - **PC Builder** with socket / memory / form-factor / power compatibility checks and a **three.js 3D model** that reflects every choice.
 - **Commerce flows** on the client: wishlist, cart with coupons (NEXORA10, FLAT2000), persistent promo countdown, newsletter with validation, demo sign-in.
-- **Polish**: custom cursor with contextual labels, tilt cards with light sheen, hover image swap, magnetic buttons, marquees that pause per line, consistent purple section labels.
+- **Polish**: purple custom cursor (dot + ring, purple on every background) with contextual labels, tilt cards with light sheen, hover image swap, magnetic buttons, marquees that pause per line, consistent purple section labels.
 - **Responsive and accessible**: works from 360px phones to large desktops; keyboard support, focus rings, ARIA labels, no horizontal overflow.
 
 ### Challenges faced
@@ -280,3 +280,4 @@ PC Builder compatibility and totals, cart coupons, demo sign-in flow.
 - Hero: only the active department's timer line loads; previous lines no longer stay filled.
 - Hero: the base circle (orbit) is filled with a radial glow in the front product's colour.
 - Hero: the outlined wordmark is smaller.
+- Cursor: dot and ring are purple on every background (no more black on white sections).
