@@ -224,6 +224,7 @@ export default function Navbar() {
   const overHero = useUiStore((s) => s.overHero);
   const cartCount = useShopStore(selectCartCount);
   const wishCount = useShopStore(selectWishlistCount);
+  const user = useShopStore((st) => st.user);
   const [drawer, setDrawer] = useState(false);
   const searchRef = useRef(null);
   const [shopOpen, setShopOpen] = useState(false);
@@ -329,7 +330,7 @@ export default function Navbar() {
                 className="ml-3 hidden h-10 items-center rounded-full px-5 text-[14px] font-bold lg:inline-flex"
                 style={{ background: 'var(--nav-fg)', color: solid ? '#fff' : '#0a0a0a' }}
               >
-                Sign In
+                {user ? `Hi, ${user.name.split(' ')[0]}` : 'Sign In'}
               </Link>
               <button
                 type="button"

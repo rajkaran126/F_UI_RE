@@ -60,6 +60,28 @@ export const PROMOTION = {
   storageKey: 'nexora:promo:NEXORA10:expiresAt',
 };
 
+/** Coupons shown on the Offers page (validated in services/promotions.js). */
+export const OFFERS = [
+  {
+    code: 'NEXORA10',
+    title: 'Nexora Launch Special',
+    text: 'Get 10% off on your first order.',
+    minimum: 5000,
+    type: 'percent',
+    value: 10,
+    firstOrderOnly: true,
+  },
+  {
+    code: 'FLAT2000',
+    title: 'Flat ₹2,000 off',
+    text: 'Get flat ₹2,000 off on orders above ₹50,000.',
+    minimum: 50000,
+    type: 'flat',
+    value: 2000,
+    firstOrderOnly: false,
+  },
+];
+
 export const SERVICES = [
   { icon: 'ShieldCheck', title: 'Sealed & genuine', text: 'Brand-sourced stock with serials you can verify with the manufacturer.' },
   { icon: 'Truck', title: 'Express by default', text: 'Free next-day delivery in metros on orders above ₹5,000.' },

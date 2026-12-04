@@ -1,4 +1,4 @@
-import { PROMOTION } from '../data/content';
+import { OFFERS, PROMOTION } from '../data/content';
 
 const toMs = ({ days = 0, hours = 0, minutes = 0, seconds = 0 }) =>
   (((days * 24 + hours) * 60 + minutes) * 60 + seconds) * 1000;
@@ -20,10 +20,12 @@ export function getPromotionExpiry() {
 }
 
 /** Client-side eligibility preview. Final validation belongs on a server. */
-export function validateCoupon(code, { subtotal, isFirstOrder }) {
-  if (String(code).trim().toUpperCase() !== PROMOTION.code) return { valid: false, reason: 'Unknown coupon code.' };
-  if (Date.now() > getPromotionExpiry()) return { valid: false, reason: 'This promotion has ended.' };
-  if (PROMOTION.firstOrderOnly && !isFirstOrder) return { valid: false, reason: 'Valid on your first order only.' };
-  if (subtotal < PROMOTION.minimumOrder) return { valid: false, reason: 'Minimum order is ₹5,000.' };
-  return { valid: true, discount: Math.round((subtotal * PROMOTION.discountPercent) / 100) };
+export function validateCoupon(code, { subtotal, isFirstOrder = true }) {
+  const offer = OFFERS.find((o) => o.code === String(code).trim().toUpperCase());
+  if (!offer) return { valid: false, reason: 'Unknown coupon code.' };
+  if (offer.code === PROMOTION.code && Date.now() > getPromotionExpiry()) return { valid: false, reason: 'This promotion has ended.' };
+  if (offer.firstOrderOnly && !isFirstOrder) return { valid: false, reason: 'Valid on your first order only.' };
+  if (subtotal < offer.minimum) return { valid: false, reason: `Minimum order is ₹${offer.minimum.toLocaleString('en-IN')}.` };
+  const discount = offer.type === 'percent' ? Math.round((subtotal * offer.value) / 100) : offer.value;
+  return { valid: true, code: offer.code, discount };
 }

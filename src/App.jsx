@@ -12,18 +12,18 @@ import { ROUTES } from './constants/routes';
 const ComingSoon = lazy(() => import('./pages/ComingSoon'));
 const RingDemo = lazy(() => import('./pages/RingDemo'));
 const Catalog = lazy(() => import('./pages/Catalog'));
+const PCBuilder = lazy(() => import('./pages/PCBuilder'));
+const Offers = lazy(() => import('./pages/Offers'));
+const Wishlist = lazy(() => import('./pages/Wishlist'));
+const Cart = lazy(() => import('./pages/Cart'));
+const SignIn = lazy(() => import('./pages/SignIn'));
 
 const FUTURE_ROUTES = [
   ['/shop/:slug/:product', 'Product'],
-  [ROUTES.pcBuilder, 'PC Builder'],
-  [ROUTES.offers, 'Offers'],
   [ROUTES.search, 'Search'],
-  [ROUTES.signIn, 'Sign In'],
   [ROUTES.register, 'Create Account'],
   [ROUTES.profile, 'Profile'],
   [ROUTES.orders, 'Orders'],
-  [ROUTES.wishlist, 'Wishlist'],
-  [ROUTES.cart, 'Cart'],
   [ROUTES.contact, 'Contact'],
   [ROUTES.faq, 'FAQ'],
   ['/newsletter/unsubscribe', 'Unsubscribe'],
@@ -65,6 +65,11 @@ export default function App() {
             <Route path={ROUTES.shop} element={<Catalog />} />
             <Route path="/shop/:slug" element={<Catalog />} />
             <Route path={ROUTES.newIn} element={<Catalog />} />
+            <Route path={ROUTES.pcBuilder} element={<PCBuilder />} />
+            <Route path={ROUTES.offers} element={<Offers />} />
+            <Route path={ROUTES.wishlist} element={<Wishlist />} />
+            <Route path={ROUTES.cart} element={<Cart />} />
+            <Route path={ROUTES.signIn} element={<SignIn />} />
             {FUTURE_ROUTES.map(([path, title]) => (
               <Route key={path} path={path} element={<ComingSoon title={title} />} />
             ))}
