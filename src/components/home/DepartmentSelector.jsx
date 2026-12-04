@@ -12,7 +12,7 @@ export default function DepartmentSelector({ index, onSelect, progressRef }) {
       <ul className="grid w-max grid-cols-6 gap-4 xl:gap-6" aria-label="Choose a department">
         {DEPARTMENTS.map((d, i) => {
           const active = i === index;
-          const fill = i < index ? '1' : active ? 'var(--hero-progress, 0)' : '0';
+          const fill = active ? 'var(--hero-progress, 0)' : '0'; // only the department on screen loads
           return (
             <li key={d.id} className="w-[112px] xl:w-[124px]">
               <button

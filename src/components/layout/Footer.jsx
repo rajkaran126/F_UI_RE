@@ -101,7 +101,7 @@ export default function Footer() {
         <div className="mx-auto w-full md:ml-[7.5%] md:w-[78%]">
           <Wordmark />
         </div>
-        <hr className="mt-[19px] border-white/10" />
+        <hr className="mt-[4px] border-white/10" />
         <div className="flex flex-col gap-4 py-8 text-[13px] text-white/35 sm:flex-row sm:items-center sm:justify-between">
           <p>{COPYRIGHT}</p>
           <button type="button" onClick={backToTop} className="group inline-flex items-center gap-3 font-semibold text-white/45 transition-colors hover:text-white">

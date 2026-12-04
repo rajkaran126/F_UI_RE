@@ -717,6 +717,13 @@ img.is-photo {
   0%, 100% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
   50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
 }
+.orbit-glow {
+  animation: orbit-glow-breathe 4s ease-in-out infinite;
+}
+@keyframes orbit-glow-breathe {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}
 .orbit-stop {
   transition: stop-color 0.9s var(--ease-out-expo);
 }
