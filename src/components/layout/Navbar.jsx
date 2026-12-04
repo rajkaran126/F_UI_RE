@@ -2,7 +2,8 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
-import { Heart, Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { ChevronDown, Heart, Menu, Search, ShoppingBag, X } from 'lucide-react';
+import ShopMenu from './ShopMenu';
 import Logo from '../common/Logo';
 import { PRIMARY_NAV, ROUTES } from '../../constants/routes';
 import { useUiStore } from '../../store/useUiStore';
@@ -225,6 +226,18 @@ export default function Navbar() {
   const wishCount = useShopStore(selectWishlistCount);
   const [drawer, setDrawer] = useState(false);
   const searchRef = useRef(null);
+  const [shopOpen, setShopOpen] = useState(false);
+  const closeTimer = useRef(0);
+  const openShop = () => {
+    clearTimeout(closeTimer.current);
+    setShopOpen(true);
+  };
+  const scheduleClose = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setShopOpen(false), 160);
+  };
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
+  useEffect(() => setShopOpen(false), [pathname]);
 
   // Transparent while the hero sits under the bar (hover changes nothing there);
   // the white layer rises from the bottom once the page scrolls past the hero.
@@ -260,13 +273,33 @@ export default function Navbar() {
               <Logo />
             </Link>
             <ul className="hidden items-center gap-7 lg:flex xl:gap-9">
-              {PRIMARY_NAV.map((item) => (
-                <li key={item.to}>
-                  <NavLink to={item.to} className="nav-link whitespace-nowrap">
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
+              {PRIMARY_NAV.map((item) =>
+                item.label === 'Shop' ? (
+                  <li key={item.to} className="flex items-center gap-1" onMouseEnter={openShop} onMouseLeave={scheduleClose}>
+                    <NavLink to={item.to} className="nav-link whitespace-nowrap">
+                      {item.label}
+                    </NavLink>
+                    {/* down arrow: hover or click opens the categories panel */}
+                    <button
+                      type="button"
+                      aria-label="Show categories"
+                      aria-expanded={shopOpen}
+                      aria-controls="shop-menu"
+                      onClick={() => setShopOpen((o) => !o)}
+                      className="grid h-7 w-6 place-items-center rounded-md"
+                      style={{ color: 'var(--nav-fg)' }}
+                    >
+                      <ChevronDown size={16} strokeWidth={2} className={`transition-transform duration-300 ${shopOpen ? 'rotate-180' : ''}`} />
+                    </button>
+                  </li>
+                ) : (
+                  <li key={item.to}>
+                    <NavLink to={item.to} className="nav-link whitespace-nowrap">
+                      {item.label}
+                    </NavLink>
+                  </li>
+                ),
+              )}
             </ul>
           </div>
 
@@ -311,6 +344,7 @@ export default function Navbar() {
             </div>
           </div>
         </div>
+        <ShopMenu id="shop-menu" open={shopOpen} onClose={() => setShopOpen(false)} onEnter={openShop} onLeave={scheduleClose} />
       </nav>
       <MobileDrawer open={drawer} onClose={closeDrawer} />
     </>

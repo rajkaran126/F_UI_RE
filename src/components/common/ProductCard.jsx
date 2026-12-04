@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Heart, Plus } from 'lucide-react';
+import { Check, Heart, Plus, Star } from 'lucide-react';
 import TiltCard from './TiltCard';
 import ProductImage from './ProductImage';
 import { useShopStore } from '../../store/useShopStore';
@@ -44,7 +44,16 @@ export default function ProductCard({ product, badge }) {
           )}
         </div>
         <div className="px-5 pb-[76px] pt-4">
-          <p className="text-[13px] text-muted">{product.brand}</p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[13px] text-muted">{product.brand}</p>
+            {product.rating != null && (
+              <p className="flex items-center gap-1 text-[13px]" aria-label={`Rated ${product.rating} out of 5 by ${product.reviews} customers`}>
+                <Star size={14} className="fill-[#F5B301] text-[#F5B301]" aria-hidden />
+                <span className="font-semibold">{product.rating}</span>
+                <span className="text-muted">({product.reviews})</span>
+              </p>
+            )}
+          </div>
           <h3 className="mt-1 text-[18px] font-bold leading-snug tracking-[-0.015em]">{product.name}</h3>
         </div>
       </Link>

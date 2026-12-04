@@ -11,11 +11,10 @@ import { ROUTES } from './constants/routes';
 // Future pages: routes are registered now, designs arrive in later phases.
 const ComingSoon = lazy(() => import('./pages/ComingSoon'));
 const RingDemo = lazy(() => import('./pages/RingDemo'));
+const Catalog = lazy(() => import('./pages/Catalog'));
 
 const FUTURE_ROUTES = [
-  [ROUTES.shop, 'Shop'],
-  ['/shop/:slug', 'Department'],
-  [ROUTES.newIn, 'New In'],
+  ['/shop/:slug/:product', 'Product'],
   [ROUTES.pcBuilder, 'PC Builder'],
   [ROUTES.offers, 'Offers'],
   [ROUTES.search, 'Search'],
@@ -63,6 +62,9 @@ export default function App() {
         <Suspense fallback={<div className="min-h-[60vh]" />}>
           <Routes>
             <Route path={ROUTES.home} element={<Home />} />
+            <Route path={ROUTES.shop} element={<Catalog />} />
+            <Route path="/shop/:slug" element={<Catalog />} />
+            <Route path={ROUTES.newIn} element={<Catalog />} />
             {FUTURE_ROUTES.map(([path, title]) => (
               <Route key={path} path={path} element={<ComingSoon title={title} />} />
             ))}
