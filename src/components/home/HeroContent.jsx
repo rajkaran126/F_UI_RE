@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import Button from '../common/Button';
+import { ArrowRight } from 'lucide-react';
 import { DEPARTMENTS, DEPARTMENT_COUNT } from '../../data/departments';
 import { ROUTES } from '../../constants/routes';
 import { pad2 } from '../../utils/format';
@@ -44,9 +44,20 @@ export default function HeroContent({ index }) {
             {d.description}
           </motion.p>
           <motion.div variants={line} className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4 lg:mt-9">
-            <Button to={ROUTES.category(d.slug)} variant="light" arrowColor="var(--accent)">
+            <Link
+              to={ROUTES.category(d.slug)}
+              className="group inline-flex h-12 items-center gap-3 rounded-full bg-white pl-6 pr-1.5 text-[15px] font-bold text-pitch transition-colors hover:bg-offwhite"
+            >
               {d.cta}
-            </Button>
+              {/* circular button in the department colour with a white arrow */}
+              <span
+                className="grid h-9 w-9 place-items-center rounded-full text-white transition-[transform,background-color] duration-500 ease-out-expo group-hover:translate-x-0.5"
+                style={{ background: 'var(--accent)' }}
+                aria-hidden
+              >
+                <ArrowRight size={17} strokeWidth={2.4} />
+              </span>
+            </Link>
             <Link
               to={ROUTES.shop}
               className="text-[15px] text-white/70 underline decoration-white/25 underline-offset-[6px] transition-colors hover:text-white hover:decoration-white"

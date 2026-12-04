@@ -170,7 +170,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
       const sw = stage.clientWidth;
       const sh = stage.clientHeight;
       const s = state.current;
-      s.w = Math.round(Math.max(170, Math.min((sh * 0.84) / 1.5, sw * 0.4, 500))); // front card fills the stage height
+      s.w = Math.round(Math.max(170, Math.min((sh * 0.84) / 1.5, sw * 0.4, 500)) + 14); // front card fills the stage height (+14px ≈ 3.5mm)
       s.r = Math.round(s.w * RADIUS_FACTOR);
       const h = Math.round(s.w * 1.5); // 2:3
       const scene = sceneRef.current;
@@ -312,6 +312,12 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
     >
       <div ref={proxyRef} className="pointer-events-none absolute h-px w-px opacity-0" aria-hidden />
       <div className="ring3d-floor pointer-events-none absolute left-1/2 top-[64%] h-[26%] w-[86%] -translate-x-1/2" aria-hidden />
+      {/* light glowing from the middle of the ring: densest at the centre, fading out a little beyond the front card */}
+      <div
+        className="ring3d-glow pointer-events-none absolute left-1/2 top-[45%]"
+        style={{ '--glow': frontAccent, width: geo.r ? geo.r * 1.75 : '60%', height: geo.r ? geo.r * 1.75 : '60%' }}
+        aria-hidden
+      />
       <div ref={sceneRef} className="ring3d-scene absolute left-1/2 top-[45%]">
         <OrbitLine r={geo.r} h={geo.h} accent={frontAccent} />
         <div ref={ringRef} className="ring3d-ring absolute inset-0">

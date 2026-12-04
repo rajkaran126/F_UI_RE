@@ -97,6 +97,24 @@ export default function HeroSection() {
       style={{ '--accent': accent }}
     >
       <HeroParticles reducedMotion={reducedMotion} />
+      {/* giant outlined wordmark blended into the bottom of the hero; the ring cards pass over it */}
+      <svg
+        className="hero-wordmark pointer-events-none absolute bottom-[-3.5vw] left-1/2 w-[104%] max-w-none -translate-x-1/2 select-none"
+        viewBox="0 30 1000 172"
+        aria-hidden
+      >
+        <text
+          x="500"
+          y="200"
+          textAnchor="middle"
+          fill="none"
+          stroke="rgba(255,255,255,0.16)"
+          strokeWidth="1.1"
+          style={{ font: "800 318px 'Inter Tight', sans-serif", letterSpacing: '-0.075em' }}
+        >
+          nexora
+        </text>
+      </svg>
       <div className="container-x grid min-h-[calc(100svh-102px)] grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto] lg:min-h-[max(600px,calc(100svh-102px))]">
         <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-2 pt-10 lg:static lg:min-h-[470px] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:pt-4">
           <div ref={contentRef} className="relative z-10 min-h-[300px] sm:min-h-[340px] lg:min-h-[420px] lg:pb-6">
