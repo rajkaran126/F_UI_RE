@@ -29,7 +29,6 @@ export default function PCBuilder() {
   const [build, setBuild] = useState(START);
   const [slot, setSlot] = useState('processor');
   const simRef = useRef(null);
-  const [panelOpen, setPanelOpen] = useState(true);
   const [added, setAdded] = useState(false);
   const addToCart = useShopStore((s) => s.addToCart);
 
@@ -148,13 +147,10 @@ export default function PCBuilder() {
         {/* simulator + summary */}
         <aside className="flex flex-col gap-4 lg:sticky lg:top-[90px] lg:self-start">
           <div className="relative h-[440px] overflow-hidden rounded-[24px] border border-line bg-white p-4">
-            <label className="absolute left-4 top-4 z-10 flex cursor-pointer items-center gap-2 text-[12px] font-semibold text-pitch/70">
-              <span className="relative inline-flex h-5 w-9 items-center rounded-full bg-pitch/15 transition-colors has-[:checked]:bg-purple">
-                <input type="checkbox" className="peer sr-only" checked={panelOpen} onChange={(e) => setPanelOpen(e.target.checked)} />
-                <span className="ml-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4" />
-              </span>
-              Side panel open
-            </label>
+            <p className="absolute left-4 top-4 z-10 rounded-full bg-[#F3E8FF] px-3 py-1 text-[12px] font-semibold text-purple">
+              {PC_SLOTS.find((x) => x.id === slot).label}
+              {build[slot] ? ` · ${partById(slot, build[slot]).name}` : ' · not chosen'}
+            </p>
             <div className="absolute right-4 top-4 z-10 flex flex-col gap-2">
               <IconButton label="Zoom in" onClick={() => simRef.current?.zoomIn()}>
                 <Plus size={16} />
@@ -167,7 +163,7 @@ export default function PCBuilder() {
               </IconButton>
             </div>
             <div className="absolute inset-0">
-              <PCSimulator3D ref={simRef} build={build} active={slot} onPick={setSlot} panelOpen={panelOpen} />
+              <PCSimulator3D ref={simRef} build={build} active={slot} />
             </div>
           </div>
 
@@ -201,7 +197,7 @@ export default function PCBuilder() {
               <span>Price</span>
               <span className="tabular text-purple">{formatINR(total)}</span>
             </p>
-            <p className="mt-1 text-[12px] text-muted">Drag the model to rotate · click a part to pick its slot</p>
+            <p className="mt-1 text-[12px] text-muted">Drag the model to rotate · pick a slot on the left to view its part</p>
             <p className="mt-4 text-[13px] text-muted" aria-live="polite">
               {complete ? 'Every slot is filled and compatible.' : Object.values(conflicts).some(Boolean) ? 'Some parts aren’t compatible — check the flagged slots.' : 'Choose a part for every slot.'}
             </p>

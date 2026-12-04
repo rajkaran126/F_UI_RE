@@ -9,7 +9,7 @@ import { RESPECT_REDUCED_MOTION } from '../../constants/motion';
 function Wordmark() {
   // SVG text keeps the wordmark exactly full-width at every viewport size.
   return (
-    <svg viewBox="0 24 1000 180" className="block h-auto w-full overflow-visible" role="img" aria-label="Nexora">
+    <svg viewBox="0 30 1000 172" className="block h-auto w-full overflow-visible" role="img" aria-label="Nexora">
       <defs>
         <linearGradient id="wordmark-gradient" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#ffffff" />
@@ -18,12 +18,12 @@ function Wordmark() {
         </linearGradient>
       </defs>
       <text
-        x="4"
-        y="196"
-        textLength="990"
+        x="500"
+        y="200"
+        textAnchor="middle"
         lengthAdjust="spacing"
         fill="url(#wordmark-gradient)"
-        style={{ font: "800 300px 'Inter Tight', sans-serif", letterSpacing: '-0.05em' }}
+        style={{ font: "800 318px 'Inter Tight', sans-serif", letterSpacing: '-0.075em' }}
       >
         nexora
       </text>
@@ -101,7 +101,7 @@ export default function Footer() {
         <div className="mx-auto w-full md:ml-[7.5%] md:w-[78%]">
           <Wordmark />
         </div>
-        <hr className="mt-10 border-white/10" />
+        <hr className="mt-[38px] border-white/10" />
         <div className="flex flex-col gap-4 py-8 text-[13px] text-white/35 sm:flex-row sm:items-center sm:justify-between">
           <p>{COPYRIGHT}</p>
           <button type="button" onClick={backToTop} className="group inline-flex items-center gap-3 font-semibold text-white/45 transition-colors hover:text-white">

@@ -32,7 +32,7 @@ export default function HeroContent({ index }) {
               {d.name}
             </span>
           </motion.p>
-          <h1 className="mt-6 text-[clamp(46px,6.3vw,112px)] font-bold leading-[0.95] tracking-[-0.045em] text-white">
+          <h1 className="mt-6 text-[clamp(40px,5.3vw,94px)] font-bold leading-[0.95] tracking-[-0.045em] text-white">
             <motion.span variants={line} className="block">
               {d.headline}
             </motion.span>
@@ -40,7 +40,7 @@ export default function HeroContent({ index }) {
               {d.italic}
             </motion.span>
           </h1>
-          <motion.p variants={line} className="mt-5 max-w-[400px] text-[16px] leading-relaxed sm:text-[18px] lg:mt-7 text-white/55">
+          <motion.p variants={line} className="mt-5 max-w-[380px] text-[15px] leading-relaxed sm:text-[16px] lg:mt-6 text-white/55">
             {d.description}
           </motion.p>
           <motion.div variants={line} className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4 lg:mt-9">
