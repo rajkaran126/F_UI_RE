@@ -223,12 +223,12 @@ export default function Navbar() {
   const overHero = useUiStore((s) => s.overHero);
   const cartCount = useShopStore(selectCartCount);
   const wishCount = useShopStore(selectWishlistCount);
-  const [hovered, setHovered] = useState(false);
-  const [searchFocused, setSearchFocused] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const searchRef = useRef(null);
 
-  const solid = !(pathname === ROUTES.home && overHero) || hovered || searchFocused;
+  // Transparent while the hero sits under the bar (hover changes nothing there);
+  // the white layer rises from the bottom once the page scrolls past the hero.
+  const solid = !(pathname === ROUTES.home && overHero);
 
   // "/" focuses search from anywhere (but never steals it from a text field)
   useEffect(() => {
@@ -252,8 +252,6 @@ export default function Navbar() {
         aria-label="Primary"
         className="nav-shell"
         data-solid={solid}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
       >
         <div className="container-x relative grid h-[63px] grid-cols-[auto_1fr] items-center gap-6 lg:grid-cols-2">
           {/* left half */}
@@ -275,7 +273,7 @@ export default function Navbar() {
           {/* right half */}
           <div className="flex items-center justify-end gap-2 lg:justify-between lg:gap-6">
             <div className="hidden flex-1 lg:block">
-              <SearchBox inputRef={searchRef} onFocusChange={setSearchFocused} />
+              <SearchBox inputRef={searchRef} />
             </div>
             <div className="flex items-center gap-1 lg:gap-2">
               <button

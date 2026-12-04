@@ -3,6 +3,7 @@ import { gsap } from '../../animations/gsap';
 import CircularCarousel from './CircularCarousel';
 import HeroContent from './HeroContent';
 import DepartmentSelector from './DepartmentSelector';
+import HeroParticles from './HeroParticles';
 import { DEPARTMENTS } from '../../data/departments';
 import { useUiStore } from '../../store/useUiStore';
 import { useReducedMotion } from '../../hooks/useMediaQuery';
@@ -83,9 +84,10 @@ export default function HeroSection() {
       id="hero"
       ref={sectionRef}
       aria-label="Featured departments"
-      className="hero relative isolate overflow-hidden"
+      className="hero relative isolate -mt-[66px] overflow-hidden pt-[66px]"
       style={{ '--accent': accent }}
     >
+      <HeroParticles reducedMotion={reducedMotion} />
       <div className="container-x grid min-h-[calc(100svh-102px)] grid-rows-[1fr_auto] lg:min-h-[max(660px,calc(100svh-102px))]">
         <div className="grid items-center gap-2 pt-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-4 lg:pt-6">
           <div ref={contentRef} className="relative z-10 min-h-[300px] sm:min-h-[340px] lg:min-h-[440px] lg:pb-10">

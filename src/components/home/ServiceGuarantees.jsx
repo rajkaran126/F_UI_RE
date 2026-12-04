@@ -4,13 +4,13 @@ import { SERVICES } from '../../data/content';
 export default function ServiceGuarantees() {
   return (
     <section aria-label="Our guarantees" className="container-x pt-5">
-      <ul className="grid grid-cols-2 overflow-hidden rounded-[24px] border border-line bg-white lg:grid-cols-4">
+      <ul className="grid grid-cols-2 overflow-hidden rounded-[24px] border border-line lg:grid-cols-4">
         {SERVICES.map((s, i) => (
           <li
             key={s.title}
-            className={`border-line p-6 md:p-9 ${i % 2 === 1 ? 'border-l' : ''} ${i > 1 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
+            className={`service-cell border-line p-6 md:p-9 ${i % 2 === 1 ? 'border-l' : ''} ${i > 1 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
           >
-            <Icon name={s.icon} size={26} strokeWidth={1.5} className="text-pitch" />
+            <Icon name={s.icon} size={26} strokeWidth={1.5} className="service-icon text-pitch" />
             <h3 className="mt-8 text-[19px] font-bold tracking-[-0.015em]">{s.title}</h3>
             <p className="mt-2 text-[15px] leading-relaxed text-muted">{s.text}</p>
           </li>

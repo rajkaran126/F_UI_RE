@@ -45,22 +45,19 @@ export default function Footer() {
 
         <div className="grid gap-14 py-16 md:grid-cols-2 md:py-20 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:gap-10">
           <address className="not-italic">
-            <ul className="space-y-5 text-[15px] text-white/70">
-              <li className="flex gap-3.5">
-                <MapPin size={18} strokeWidth={1.6} className="mt-0.5 shrink-0 text-white" aria-hidden />
-                <span>
-                  <span className="block font-bold text-white">{CONTACT.address[0]}</span>
-                  {CONTACT.address[1]}
-                </span>
+            <ul className="space-y-5 text-[15px] text-[#b4b4b8]">
+              <li className="flex items-center gap-3.5">
+                <MapPin size={18} strokeWidth={1.6} className="shrink-0 text-lilac" aria-hidden />
+                <span>{CONTACT.address}</span>
               </li>
               <li className="flex items-center gap-3.5">
-                <Phone size={18} strokeWidth={1.6} className="shrink-0 text-white" aria-hidden />
+                <Phone size={18} strokeWidth={1.6} className="shrink-0 text-lilac" aria-hidden />
                 <a href={CONTACT.phoneHref} className="transition-colors hover:text-white">
                   {CONTACT.phone}
                 </a>
               </li>
               <li className="flex items-center gap-3.5">
-                <Mail size={18} strokeWidth={1.6} className="shrink-0 text-white" aria-hidden />
+                <Mail size={18} strokeWidth={1.6} className="shrink-0 text-lilac" aria-hidden />
                 <a href={`mailto:${CONTACT.email}`} className="transition-colors hover:text-white">
                   {CONTACT.email}
                 </a>

@@ -55,7 +55,9 @@ page.on('pageerror', (e) => console.error('[page]', e.message));
 await page.goto(base);
 await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000 });
 
-const PRODUCTS = ['smartphone', 'laptop', 'headphones', 'smartwatch', 'tablet', 'accessories'];
+const PRODUCTS = ['smartphone', 'laptop', 'headphones', 'smartwatch', 'tablet', 'accessories', 'foldable', 'earbuds', 'tv', 'headphonesDark'];
+// Portrait studio shots for the Spotlight cards.
+const SPOTLIGHT = { iphone: 'smartphone', macbook: 'laptop', ipad: 'tablet', bravia: 'tv', xm6: 'headphonesDark', watch: 'smartwatch' };
 const DEPARTMENTS = {
   smartphones: ['smartphone', '#9333EA', 1200, 1400],
   laptops: ['laptop', '#3B82F6', 1600, 1000],
@@ -99,6 +101,17 @@ for (const [dept, [product, accent, w, h]] of Object.entries(DEPARTMENTS)) {
   await sharp(png).webp({ quality: 82 }).toFile(out('departments', `${dept}.webp`));
   await sharp(png).jpeg({ quality: 82, mozjpeg: true }).toFile(out('departments', `${dept}.jpg`));
   console.log('department', dept);
+}
+
+await fs.mkdir(out('spotlight'), { recursive: true });
+for (const [file, product] of Object.entries(SPOTLIGHT)) {
+  const png = toBuffer(
+    await page.evaluate((a) => window.renderDepartment(a.product, a), {
+      product, accent: '#9333EA', width: 900, height: 1150, shiftX: 0, shiftY: 0.1, margin: 1.02,
+    }),
+  );
+  await sharp(png).webp({ quality: 82 }).toFile(out('spotlight', `${file}.webp`));
+  console.log('spotlight', file);
 }
 
 await browser.close();

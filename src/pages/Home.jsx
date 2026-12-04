@@ -3,6 +3,7 @@ import DualMarquee from '../components/home/DualMarquee';
 import AboutNexora from '../components/home/AboutNexora';
 import Departments from '../components/home/Departments';
 import TheEdit from '../components/home/TheEdit';
+import Spotlight from '../components/home/Spotlight';
 import LaunchOffer from '../components/home/LaunchOffer';
 import ServiceGuarantees from '../components/home/ServiceGuarantees';
 import PartnerMarquee from '../components/home/PartnerMarquee';
@@ -16,6 +17,7 @@ export default function Home() {
       <AboutNexora />
       <Departments />
       <TheEdit />
+      <Spotlight />
       <LaunchOffer />
       <ServiceGuarantees />
       <PartnerMarquee />

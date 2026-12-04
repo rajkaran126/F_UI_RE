@@ -11,7 +11,7 @@ export default function PartnerMarquee() {
         </SectionLabel>
       </div>
       <p className="sr-only">{PARTNERS.join(', ')}</p>
-      <Marquee direction="right" speed={60} pauseOnHover={false} className="mt-10 md:mt-14">
+      <Marquee direction="left" speed={40} className="mt-10 md:mt-14">
         {[...PARTNERS, ...PARTNERS].map((name, i) => (
           <span key={`${name}-${i}`} className="flex items-center" aria-hidden>
             <span className="outline-text px-[0.32em] text-[clamp(64px,10vw,180px)] font-bold leading-[1.05] tracking-[-0.04em]">

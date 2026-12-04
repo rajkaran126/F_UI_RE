@@ -15,6 +15,7 @@ export default function CustomCursor() {
   const enabled = fine && !reduced;
   const dotRef = useRef(null);
   const ringRef = useRef(null);
+  const labelRef = useRef(null);
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -72,6 +73,14 @@ export default function CustomCursor() {
         return;
       }
       if (visible) setHidden(false);
+      const labelled = t.closest('[data-cursor-label]');
+      if (labelled) {
+        ring.dataset.state = 'label';
+        ring.dataset.tone = labelled.dataset.cursorTone || 'solid';
+        labelRef.current.textContent = labelled.dataset.cursorLabel;
+        return;
+      }
+      labelRef.current.textContent = 'DRAG';
       ring.dataset.state = t.closest('[data-cursor="drag"]') ? 'drag' : t.closest(INTERACTIVE) ? 'hover' : 'default';
     };
     const onLeave = () => {
@@ -102,7 +111,7 @@ export default function CustomCursor() {
     <>
       <div ref={ringRef} className="cursor-ring" aria-hidden>
         <div className="cursor-ring-inner" style={{ scale: 'var(--press, 1)' }} />
-        <span className="cursor-label">DRAG</span>
+        <span ref={labelRef} className="cursor-label">DRAG</span>
       </div>
       <div ref={dotRef} className="cursor-dot" aria-hidden />
     </>

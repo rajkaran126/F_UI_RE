@@ -10,6 +10,7 @@ import { ROUTES } from './constants/routes';
 
 // Future pages: routes are registered now, designs arrive in later phases.
 const ComingSoon = lazy(() => import('./pages/ComingSoon'));
+const RingDemo = lazy(() => import('./pages/RingDemo'));
 
 const FUTURE_ROUTES = [
   [ROUTES.shop, 'Shop'],
@@ -38,6 +39,15 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  // Component showcase renders on its own, without the store chrome.
+  if (pathname === '/ring-carousel') {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#03070c]" />}>
+        <RingDemo />
+      </Suspense>
+    );
+  }
   return (
     <>
       <a href="#main" className="sr-only-focusable fixed left-4 top-4 z-[100] rounded bg-white px-4 py-2 text-black">

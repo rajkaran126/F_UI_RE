@@ -1,29 +1,31 @@
 import Marquee from '../common/Marquee';
-import { MARQUEE_LINES } from '../../data/content';
+import Sparkle from '../common/Sparkle';
+import { MARQUEE_PROMISES } from '../../data/content';
 
-function Phrase({ text, muted }) {
-  // repeat inside one copy so a single copy always exceeds the viewport width
-  return Array.from({ length: 3 }, (_, i) => (
+function Promises({ muted }) {
+  return MARQUEE_PROMISES.map((text, i) => (
     <span
-      key={i}
-      className={`flex items-center px-[0.35em] text-[clamp(56px,10.5vw,188px)] font-bold leading-[1.02] tracking-[-0.045em] ${
-        muted ? 'text-pitch/[0.14]' : 'text-pitch'
+      key={text}
+      className={`flex items-center gap-[0.55em] pl-[0.55em] text-[clamp(38px,5.6vw,96px)] font-bold leading-[1.15] tracking-[-0.04em] ${
+        muted ? 'text-pitch/[0.18]' : 'text-pitch'
       }`}
     >
-      {text}
-      <span className="ml-[0.7em] inline-block h-[0.12em] w-[0.12em] rounded-full bg-purple" aria-hidden />
+      <span className="whitespace-nowrap">{text}</span>
+      <Sparkle size="0.55em" delay={i * 0.4} />
     </span>
   ));
 }
 
 export default function DualMarquee() {
   return (
-    <section id="marquee" aria-label={`${MARQUEE_LINES.primary} ${MARQUEE_LINES.secondary}`} className="relative z-[1] bg-white pt-14 md:pt-20">
+    <section id="marquee" aria-label={MARQUEE_PROMISES.join(', ')} className="relative z-[1] bg-white pt-14 md:pt-20">
+      {/* line 1: right → left */}
       <Marquee direction="left" speed={70}>
-        <Phrase text={MARQUEE_LINES.primary} />
+        <Promises />
       </Marquee>
-      <Marquee direction="right" speed={55}>
-        <Phrase text={MARQUEE_LINES.secondary} muted />
+      {/* line 2: left → right, faster */}
+      <Marquee direction="right" speed={120}>
+        <Promises muted />
       </Marquee>
       <div className="container-x mt-12 md:mt-16">
         <hr className="border-line" />
