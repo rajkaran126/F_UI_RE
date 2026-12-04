@@ -8,11 +8,12 @@ import { partById } from '../../data/pcParts';
 const PURPLE = new THREE.Color('#9333EA');
 
 /**
- * Interactive 3D model of the build (three.js). Chosen parts are solid, empty
- * slots are ghosted outlines, the active slot glows purple. Drag to orbit;
- * click a part to pick its slot. Exposes zoomIn / zoomOut / rotate via ref.
+ * Interactive 3D view (three.js) of the component for the active slot only:
+ * the chosen part is shown alone, centred and highlighted purple; an empty slot
+ * shows a faint wireframe of that component. Drag to orbit; zoomIn / zoomOut /
+ * rotate are exposed via ref.
  */
-const PCSimulator3D = forwardRef(function PCSimulator3D({ build, active, onPick, panelOpen }, ref) {
+const PCSimulator3D = forwardRef(function PCSimulator3D({ build, active }, ref) {
   const mountRef = useRef(null);
   const api = useRef({});
 
@@ -38,8 +39,9 @@ const PCSimulator3D = forwardRef(function PCSimulator3D({ build, active, onPick,
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.enablePan = false;
-    controls.minDistance = 55;
-    controls.maxDistance = 170;
+    controls.minDistance = 6;
+    controls.maxDistance = 220;
+    controls.enableZoom = false; // zoom with the + / − buttons
     controls.target.set(0, 0, 0);
 
     // floor shadow
@@ -113,7 +115,7 @@ const PCSimulator3D = forwardRef(function PCSimulator3D({ build, active, onPick,
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(scene.children, true).filter((h) => h.object.visible && h.object.userData.slot && h.object.userData.slot !== 'case');
       const slot = hits[0]?.object.userData.slot || (raycaster.intersectObject(shell).length ? 'case' : null);
-      if (slot) api.current.onPick?.(slot);
+      void slot;
     };
     renderer.domElement.addEventListener('pointerdown', onDown);
     renderer.domElement.addEventListener('pointerup', onUp);
@@ -133,7 +135,13 @@ const PCSimulator3D = forwardRef(function PCSimulator3D({ build, active, onPick,
     ro.observe(mount);
     let raf = 0;
     let spin = 0; // remaining auto-rotation (radians) from the rotate button
+    const focus = { target: new THREE.Vector3(), dist: 90 };
     const tick = () => {
+      // ease the camera onto the focused component
+      controls.target.lerp(focus.target, 0.12);
+      const off = camera.position.clone().sub(controls.target);
+      off.setLength(off.length() + (focus.dist - off.length()) * 0.12);
+      camera.position.copy(controls.target).add(off);
       if (spin !== 0) {
         const step = Math.sign(spin) * Math.min(Math.abs(spin), 0.06);
         const off = camera.position.clone().sub(controls.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), step);
@@ -151,11 +159,13 @@ const PCSimulator3D = forwardRef(function PCSimulator3D({ build, active, onPick,
       parts,
       originals,
       ghost,
-      glass,
+      caseGroup,
+      floor,
+      focus,
+      zoomFactor: 1,
       zoom: (f) => {
-        const off = camera.position.clone().sub(controls.target);
-        const len = THREE.MathUtils.clamp(off.length() * f, controls.minDistance, controls.maxDistance);
-        camera.position.copy(controls.target).add(off.setLength(len));
+        api.current.zoomFactor = THREE.MathUtils.clamp(api.current.zoomFactor * f, 0.5, 2);
+        api.current.refocus?.();
       },
       rotate: () => (spin += Math.PI / 2),
     };
@@ -178,45 +188,55 @@ const PCSimulator3D = forwardRef(function PCSimulator3D({ build, active, onPick,
     rotate: () => api.current.rotate?.(),
   }));
 
-  // ---------- reflect the build in the scene ----------
+  // ---------- show only the active slot's component ----------
   useEffect(() => {
-    api.current.onPick = onPick;
-    const { parts, originals, ghost, glass } = api.current;
+    const { parts, originals, ghost, caseGroup, floor, focus } = api.current;
     if (!parts) return;
     const cooler = build.cooler && partById('cooler', build.cooler);
     const mem = build.memory && partById('memory', build.memory);
     const gpu = build.gpu && partById('gpu', build.gpu);
+    const chosen = Boolean(build[active]);
+
+    caseGroup.visible = active === 'case';
     for (const [slot, meshes] of Object.entries(parts)) {
+      if (slot === 'case') continue;
       meshes.forEach((m, i) => {
-        const chosen = Boolean(build[slot]);
-        let visible = true;
-        if (slot === 'cooler') {
-          // air tower, or pump + radiator; ghost shows the air tower
-          visible = cooler ? (cooler.kind === 'air' ? i === 0 : i > 0) : i === 0;
-          if (cooler?.kind === 'liquid' && i === 2) m.scale.z = cooler.radiator === 360 ? 1 : 0.68;
-        }
-        if (slot === 'memory') visible = mem ? i < mem.sticks : true;
+        let visible = slot === active;
+        if (visible && slot === 'cooler') visible = cooler ? (cooler.kind === 'air' ? i === 0 : i > 0) : i === 0;
+        if (visible && slot === 'memory') visible = mem ? i < mem.sticks : true;
+        if (slot === 'cooler' && cooler?.kind === 'liquid' && i === 2) m.scale.z = cooler.radiator === 360 ? 1 : 0.68;
         if (slot === 'gpu' && gpu) m.scale.z = 0.72 + ((gpu.length - 240) / 96) * 0.28;
         m.visible = visible;
-        if (slot === 'case') return;
         const base = originals.get(m);
         m.material = chosen ? base : ghost;
-        if (chosen) {
-          base.emissive = slot === active ? PURPLE : new THREE.Color(0x000000);
-          base.emissiveIntensity = slot === active ? 0.55 : 0;
-        }
+        // the selected component glows purple
+        base.emissive = PURPLE;
+        base.emissiveIntensity = 0.5;
       });
     }
-    // case: tint purple when it is the active slot
     const shell = parts.case[0];
-    shell.material.emissive = active === 'case' ? PURPLE : new THREE.Color(0x000000);
-    shell.material.emissiveIntensity = active === 'case' ? 0.25 : 0;
-    shell.material.opacity = build.case ? 1 : 0.12;
-    shell.material.transparent = !build.case;
-    glass.visible = Boolean(build.case) && !panelOpen;
-  }, [build, active, onPick, panelOpen]);
+    shell.material.emissive = PURPLE;
+    shell.material.emissiveIntensity = chosen ? 0.18 : 0;
+    shell.material.transparent = !chosen;
+    shell.material.opacity = chosen ? 1 : 0.15;
 
-  return <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" role="img" aria-label="3D model of your PC build. Drag to rotate." />;
+    // frame the visible component
+    api.current.refocus = () => {
+      const box = new THREE.Box3();
+      if (active === 'case') box.setFromObject(caseGroup);
+      else parts[active].filter((m) => m.visible).forEach((m) => box.expandByObject(m));
+      if (box.isEmpty()) return;
+      const size = box.getSize(new THREE.Vector3());
+      focus.target.copy(box.getCenter(new THREE.Vector3()));
+      focus.dist = Math.max(size.x, size.y, size.z) * 2.3 * (api.current.zoomFactor || 1) + 8;
+      floor.position.set(focus.target.x, box.min.y - 0.4, focus.target.z);
+      floor.scale.setScalar(Math.max(size.x, size.z) / 40 + 0.3);
+    };
+    api.current.zoomFactor = 1;
+    api.current.refocus();
+  }, [build, active]);
+
+  return <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" role="img" aria-label="3D view of the selected component. Drag to rotate." />;
 });
 
 export default PCSimulator3D;

@@ -60,17 +60,24 @@ export default function ShopMenu({ open, onClose, onEnter, onLeave, id, anchorRe
                       onMouseEnter={() => setHover(i)}
                       onFocus={() => setHover(i)}
                       onClick={onClose}
-                      className={`flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors duration-300 ${hover === i ? 'bg-offwhite' : ''}`}
+                      className="flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors duration-300"
+                      style={{ background: hover === i ? `${dept.accent}14` : 'transparent' }}
                     >
+                      {/* each category in its own product colour (same as the hero) */}
                       <span
-                        className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition-colors duration-300 ${
-                          hover === i ? 'border-pitch bg-pitch text-white' : 'border-line text-pitch'
-                        }`}
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition-colors duration-300"
+                        style={
+                          hover === i
+                            ? { background: dept.accent, borderColor: dept.accent, color: '#fff' }
+                            : { borderColor: `${dept.accent}55`, color: dept.accent }
+                        }
                       >
                         <Icon name={dept.icon} size={17} strokeWidth={1.6} />
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[14px] font-bold leading-tight">{dept.name}</span>
+                        <span className="block text-[14px] font-bold leading-tight" style={{ color: hover === i ? dept.accent : undefined }}>
+                          {dept.name}
+                        </span>
                         <span className="block truncate text-[12px] leading-snug text-muted">{dept.menuTagline}</span>
                       </span>
                     </Link>
@@ -79,7 +86,13 @@ export default function ShopMenu({ open, onClose, onEnter, onLeave, id, anchorRe
               </ul>
             </div>
 
-            <Link to={ROUTES.category(d.slug)} onClick={onClose} className="group relative isolate block overflow-hidden rounded-[18px] bg-white" aria-label={`Browse ${d.name}`}>
+            <Link
+              to={ROUTES.category(d.slug)}
+              onClick={onClose}
+              className="group relative isolate block overflow-hidden rounded-[18px] transition-colors duration-500"
+              style={{ background: `${d.accent}0f` }}
+              aria-label={`Browse ${d.name}`}
+            >
               <AnimatePresence initial={false}>
                 <motion.div
                   key={d.id}
@@ -95,11 +108,11 @@ export default function ShopMenu({ open, onClose, onEnter, onLeave, id, anchorRe
               </AnimatePresence>
               <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-white via-white/80 to-transparent" aria-hidden />
               <div className="absolute bottom-4 left-4 right-4">
-                <p className="tabular text-[12px] font-semibold text-pitch/50">
+                <p className="tabular text-[12px] font-semibold" style={{ color: d.accent }}>
                   {pad2(hover + 1)} / {pad2(DEPARTMENT_COUNT)}
                 </p>
                 <p className="mt-0.5 text-[20px] font-bold leading-tight tracking-[-0.02em]">{d.name}</p>
-                <p className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-pitch/80">
+                <p className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-semibold" style={{ color: d.accent }}>
                   Browse collection
                   <ArrowRight size={15} className="transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden />
                 </p>

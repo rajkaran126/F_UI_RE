@@ -9,8 +9,8 @@ const N = DEPARTMENTS.length;
 const STEP = 360 / N; // degrees between cards on the ring
 const DEG_PER_PX = 0.28; // drag sensitivity (higher = less mouse travel per card)
 export const AUTO_DURATION = 4000; // ms each department stays at the front
-const CAMERA_TILT = -5; // degrees: near eye level, like the reference (more negative = looking down)
-const SLANT = -2.5; // degrees the whole ring is rolled for a slight slant
+const CAMERA_TILT = -4; // degrees: near eye level (more negative = looking down)
+const SLANT = 0; // ring stands straight
 const RADIUS_FACTOR = 1.55; // ring radius as a multiple of card width (more = wider ring)
 const PARALLAX = 5; // max degrees the ring leans toward the pointer
 
@@ -18,7 +18,7 @@ const PARALLAX = 5; // max degrees the ring leans toward the pointer
  * Coloured orbit lying flat at the base of the cards. Colours flow slowly round
  * the circle; opacity fades from the front-left (strong) to the back-right (faint).
  */
-function OrbitLine({ r, h }) {
+function OrbitLine({ r, h, accent }) {
   if (!r) return null;
   const size = r * 2 + 80;
   const c = size / 2;
@@ -33,13 +33,11 @@ function OrbitLine({ r, h }) {
     >
       <defs>
         <linearGradient id="orbit-colors" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#9333EA" />
-          <stop offset="20%" stopColor="#3B82F6" />
-          <stop offset="40%" stopColor="#38BDF8" />
-          <stop offset="60%" stopColor="#22C55E" />
-          <stop offset="80%" stopColor="#F97316" />
-          <stop offset="100%" stopColor="#EC4899" />
-          <animateTransform attributeName="gradientTransform" type="rotate" from="0 0.5 0.5" to="360 0.5 0.5" dur="12s" repeatCount="indefinite" />
+          {/* shades of the front product's colour, gently flowing; stop-color transitions in CSS */}
+          <stop offset="0%" className="orbit-stop" style={{ stopColor: accent }} />
+          <stop offset="50%" className="orbit-stop" style={{ stopColor: `color-mix(in srgb, ${accent} 55%, #ffffff)` }} />
+          <stop offset="100%" className="orbit-stop" style={{ stopColor: accent }} />
+          <animateTransform attributeName="gradientTransform" type="rotate" from="0 0.5 0.5" to="360 0.5 0.5" dur="10s" repeatCount="indefinite" />
         </linearGradient>
         {/* after rotateX(90deg), SVG bottom = towards the viewer, so bottom-left = front-left */}
         <linearGradient id="orbit-fade" x1="0" y1="1" x2="1" y2="0">
@@ -106,6 +104,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
   const parallax = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
   const tweenRef = useRef(null);
   const setHeroIndex = useUiStore((s) => s.setHeroIndex);
+  const frontAccent = DEPARTMENTS[useUiStore((s) => s.heroIndex)].accent;
   const [geo, setGeo] = useState({ r: 0, h: 0 });
 
   const activeFromRot = (rot) => mod(Math.round(rot / STEP), N);
@@ -171,7 +170,7 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
       const sw = stage.clientWidth;
       const sh = stage.clientHeight;
       const s = state.current;
-      s.w = Math.round(Math.max(170, Math.min((sh * 0.8) / 1.5, sw * 0.33, 440))); // front card fills most of the stage height
+      s.w = Math.round(Math.max(170, Math.min((sh * 0.84) / 1.5, sw * 0.4, 500))); // front card fills the stage height
       s.r = Math.round(s.w * RADIUS_FACTOR);
       const h = Math.round(s.w * 1.5); // 2:3
       const scene = sceneRef.current;
@@ -313,8 +312,8 @@ const CircularCarousel = forwardRef(function CircularCarousel({ reducedMotion, p
     >
       <div ref={proxyRef} className="pointer-events-none absolute h-px w-px opacity-0" aria-hidden />
       <div className="ring3d-floor pointer-events-none absolute left-1/2 top-[64%] h-[26%] w-[86%] -translate-x-1/2" aria-hidden />
-      <div ref={sceneRef} className="ring3d-scene absolute left-1/2 top-[47%]">
-        <OrbitLine r={geo.r} h={geo.h} />
+      <div ref={sceneRef} className="ring3d-scene absolute left-1/2 top-[45%]">
+        <OrbitLine r={geo.r} h={geo.h} accent={frontAccent} />
         <div ref={ringRef} className="ring3d-ring absolute inset-0">
           {DEPARTMENTS.map((d, i) => (
             <div key={d.id} ref={(el) => (cardRefs.current[i] = el)} data-index={i} className="ring3d-card absolute inset-0">
